@@ -15,6 +15,7 @@ from xml.sax.saxutils import escape
 
 from models import compute_day_delta, extract_alias_keys
 from monthly import ALERT_REQUEST_URL, display_name, eligible_months, render_month_page, render_months_index
+from sec_lead_time import compute_sec_lead_time, render_sec_lead_time
 from store import compute_stats, connect_db, query_active_filings
 
 SITE_BASE_URL = "https://harbour-tools.github.io/breach-ledger"
@@ -464,6 +465,7 @@ def compute_benchmarks(filings: list[dict], stats: dict, entity_page_set: set[st
             "non_sec_unique_keys": len(non_sec_keys),
             "overlap_keys": len(sec_keys & non_sec_keys),
         },
+        "sec_lead_time": compute_sec_lead_time(filings),
         "sources": stats.get("sources", []),
         "monthly_filings": monthly_filings,
         "top_multi_jurisdiction": top_multi,
@@ -599,8 +601,9 @@ def render_insights_page(bm: dict, base_url: str) -> str:
         + "\n".join(multi_rows)
         + "\n      </tbody></table></div>\n"
         "    </section>\n"
-        "    <section class=\"insights-section\">\n"
-        "      <h2>4. Monthly Filing Volume (Latest 18 Months Across 7 Portals)</h2>\n"
+        + render_sec_lead_time(bm["sec_lead_time"], display_name)
+        + "    <section class=\"insights-section\">\n"
+        "      <h2>5. Monthly Filing Volume (Latest 18 Months Across 7 Portals)</h2>\n"
         "      <p>Note: Texas AG's active published portal window begins September 2025, which increases monthly totals from 2025-09 onward.</p>\n"
         "      <div class=\"bar-list\">\n"
         + "\n".join(month_bars)
@@ -813,6 +816,9 @@ def build_site(
     # Build compact full-database entity screening index (covers 100% of active entities across all 7 sources)
     entity_page_set = set(entity_slugs)
     benchmarks = compute_benchmarks(filings, stats, entity_page_set)
+    dropped = benchmarks["sec_lead_time"]["dropped_needs_review"]
+    if dropped:
+        print(f"WARNING: {len(dropped)} SEC lead-time pair(s) dropped; run src/sec_lead_time.py to review")
     with open(os.path.join(api_dir, "benchmarks.json"), "w", encoding="utf-8") as f:
         json.dump(benchmarks, f, indent=2)
     with open(os.path.join(out_dir, "insights.html"), "w", encoding="utf-8") as f:
