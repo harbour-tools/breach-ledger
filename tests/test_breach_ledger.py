@@ -6,6 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import xml.etree.ElementTree as ET
 
 SRC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src")
@@ -359,6 +360,19 @@ class TestStableIdsAndParsers(unittest.TestCase):
             with open(os.path.join(site_dir, "api", "v1", "index.json"), encoding="utf-8") as fp:
                 idx_data = json.load(fp)
             self.assertEqual(idx_data["count"], 6)
+            # Newest + older browser indexes must together cover every active filing exactly once
+            with unittest.mock.patch("build_site.PUBLIC_INDEX_LIMIT", 2):
+                split_dir = os.path.join(td, "site_split")
+                build_site(db_path, TEMPLATES_DIR, split_dir)
+            parts = []
+            for name in ("index.json", "index_older.json"):
+                with open(os.path.join(split_dir, "api", "v1", name), encoding="utf-8") as fp:
+                    parts.append(json.load(fp))
+            self.assertEqual([p["count"] for p in parts], [2, 4])
+            self.assertEqual(parts[0]["generated_utc"], parts[1]["generated_utc"])
+            self.assertEqual(
+                sorted(r["id"] for p in parts for r in p["records"]), sorted(r["id"] for r in idx_data["records"])
+            )
             # TX_AG lag must be omitted (website publish date != notice date)
             tx_recs = [r for r in idx_data["records"] if r["s"] == "TX_AG"]
             self.assertEqual(len(tx_recs), 1)

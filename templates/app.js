@@ -5,6 +5,7 @@
   const PAGE_SIZE = 50;
   let allRecords = [];
   let totalActiveDb = 0;
+  let olderState = "loading"; // loading | ready | failed
   let filtered = [];
   let page = 1;
   let entityIndex = new Map();
@@ -14,6 +15,7 @@
   let fullEntitiesByAlias = new Map();
   let lastScreenMatches = [];
   let lastScreenInputs = [];
+  let lastScreenUnmatched = []; // [vendor, "No match" | "Not screened"]
   let uploadedCsvRows = null;
   let uploadedCsvHasHeader = false;
 
@@ -130,6 +132,46 @@
     renderTable();
   }
 
+  function coverageNote() {
+    const loaded = fmtInt(allRecords.length);
+    const total = fmtInt(totalActiveDb || allRecords.length);
+    if (olderState === "ready") return "all " + loaded + " active filings searched";
+    if (olderState === "loading") return "searched latest " + loaded + " of " + total + ", older filings still loading";
+    return "searched latest " + loaded + " of " + total + " only, older filings failed to load";
+  }
+
+  function indexRecords(records) {
+    for (const r of records) {
+      allRecords.push(r);
+      if (!entityIndex.has(r.ek)) entityIndex.set(r.ek, []);
+      entityIndex.get(r.ek).push(r);
+    }
+  }
+
+  // Older filings arrive after first paint. Keep the reader's page when they do.
+  function loadOlder(generatedUtc) {
+    fetch("./api/v1/index_older.json?v=" + encodeURIComponent(generatedUtc || ""))
+      .then((r) => {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then((older) => {
+        // A cached index.json can be one build behind, so drop any filing already loaded
+        const have = new Set(allRecords.map((r) => r.id));
+        indexRecords((older.records || []).filter((r) => !have.has(r.id)));
+        olderState = "ready";
+      })
+      .catch(() => {
+        olderState = "failed";
+      })
+      .then(() => {
+        const keep = page;
+        applyFilters();
+        page = keep;
+        renderTable();
+      });
+  }
+
   function renderTable() {
     const total = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -138,8 +180,7 @@
     const slice = filtered.slice(start, start + PAGE_SIZE);
 
     elMeta.textContent =
-      "Showing " + fmtInt(slice.length) + " of " + fmtInt(total) + " matches (searching latest " +
-      fmtInt(allRecords.length) + " of " + fmtInt(totalActiveDb || allRecords.length) + " active filings)";
+      "Showing " + fmtInt(slice.length) + " of " + fmtInt(total) + " matches (" + coverageNote() + ")";
     elPageInfo.textContent = "Page " + page + " of " + totalPages;
     elPrev.disabled = page <= 1;
     elNext.disabled = page >= totalPages;
@@ -150,7 +191,10 @@
       const td = document.createElement("td");
       td.colSpan = 6;
       td.className = "empty-cell";
-      td.textContent = "No official filings match the current filters.";
+      td.textContent =
+        olderState === "ready"
+          ? "No official filings match the current filters."
+          : "No match so far: " + coverageNote() + ".";
       tr.appendChild(td);
       elBody.appendChild(tr);
       return;
@@ -186,7 +230,7 @@
         const sub = document.createElement("div");
         sub.className = "detail-sub";
         const uniqSources = Array.from(new Set(related.map((x) => x.s))).length;
-        sub.textContent = related.length + " recent filings across " + uniqSources + " jurisdiction(s)";
+        sub.textContent = related.length + " filings across " + uniqSources + " jurisdiction(s)";
         tdOrg.appendChild(sub);
       }
 
@@ -558,11 +602,15 @@
 
     const PARTIAL_CAP = 5;
     const matches = [];
+    lastScreenUnmatched = [];
     let matchedVendorCount = 0;
     let partialCappedVendors = 0;
     for (const v of vendors) {
       const ek = normalizeEntityKey(v);
-      if (!ek) continue;
+      if (!ek) {
+        lastScreenUnmatched.push([v, "Not screened"]);
+        continue;
+      }
       const seenKeysForVendor = new Set();
       let vendorMatched = false;
 
@@ -600,6 +648,7 @@
         if (hasMore) partialCappedVendors += 1;
       }
       if (vendorMatched) matchedVendorCount += 1;
+      else lastScreenUnmatched.push([v, "No match"]);
     }
 
     lastScreenMatches = matches;
@@ -620,9 +669,9 @@
     bodyEl.textContent = "";
     btnClear.hidden = false;
     btnWl.hidden = false;
+    btnCsv.hidden = false;
     if (!matches.length) {
       wrapEl.hidden = false;
-      btnCsv.hidden = true;
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = 8;
@@ -633,7 +682,6 @@
       return;
     }
 
-    btnCsv.hidden = false;
     wrapEl.hidden = false;
     for (const m of matches) {
       const [ek, org, cnt, srcsCsv, latest, maxAff, hasPage] = m.row;
@@ -702,7 +750,7 @@
   }
 
   function exportScreenerCsv() {
-    if (!lastScreenMatches.length) return;
+    if (!lastScreenInputs.length) return;
     const cols = [
       "vendor_input",
       "match_type",
@@ -720,6 +768,9 @@
       const [ek, org, cnt, srcsCsv, latest, maxAff, hasPage] = m.row;
       const pageUrl = hasPage ? base + "/entity/" + encodeURIComponent(ek) + ".html" : "";
       lines.push([m.vendor, m.matchType, org, ek, cnt, srcsCsv, latest, maxAff ?? "", pageUrl].map(csvCell).join(","));
+    }
+    for (const [vendor, status] of lastScreenUnmatched) {
+      lines.push([vendor, status, "", "", status === "No match" ? 0 : "", "", "", "", ""].map(csvCell).join(","));
     }
     const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -776,6 +827,7 @@
     document.getElementById("screener-meta").textContent = "Screens against the full 2024+ entity directory across all 7 official portals.";
     lastScreenMatches = [];
     lastScreenInputs = [];
+    lastScreenUnmatched = [];
   });
   document.getElementById("screener-file").addEventListener("change", (ev) => {
     const file = ev.target.files && ev.target.files[0];
@@ -836,13 +888,13 @@
     if (page > 1) {
       page -= 1;
       renderTable();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      elQ.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
   elNext.addEventListener("click", () => {
     page += 1;
     renderTable();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    elQ.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
   Promise.all([
@@ -854,14 +906,10 @@
     .then(([stats, idx, cfg, entIdx]) => {
       renderStats(stats);
       applyConfig(cfg);
-      allRecords = idx.records || [];
+      indexRecords(idx.records || []);
       totalActiveDb = idx.total_active_db || allRecords.length;
+      if (totalActiveDb <= allRecords.length) olderState = "ready";
       entityPageSet = new Set(idx.entity_pages || []);
-      entityIndex = new Map();
-      for (const r of allRecords) {
-        if (!entityIndex.has(r.ek)) entityIndex.set(r.ek, []);
-        entityIndex.get(r.ek).push(r);
-      }
       if (entIdx && Array.isArray(entIdx.entities)) {
         fullEntities = entIdx.entities;
         fullEntitiesByKey = new Map();
@@ -876,6 +924,7 @@
         }
       }
       applyFilters();
+      if (olderState === "loading") loadOlder(idx.generated_utc);
     })
     .catch((err) => {
       elMeta.textContent = "Failed to load filings index: " + err;

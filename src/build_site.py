@@ -879,7 +879,7 @@ def build_site(
     filings_csv_path = os.path.join(api_dir, "filings.csv")
     write_filings_csv(filings, entity_page_set, filings_csv_path, base_url=base_url)
 
-    # Public browser index capped to recent PUBLIC_INDEX_LIMIT filings (fast + leaves full historical archive for Pro)
+    # Browser index: the newest filings load first, index_older.json follows in the background
     public_slice = filings[:PUBLIC_INDEX_LIMIT]
     index_payload = {
         "generated_utc": stats["generated_utc"],
@@ -890,6 +890,17 @@ def build_site(
     }
     with open(os.path.join(api_dir, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index_payload, f, separators=(",", ":"))
+    older_slice = filings[PUBLIC_INDEX_LIMIT:]
+    with open(os.path.join(api_dir, "index_older.json"), "w", encoding="utf-8") as f:
+        json.dump(
+            {
+                "generated_utc": stats["generated_utc"],
+                "count": len(older_slice),
+                "records": [compact_record(row) for row in older_slice],
+            },
+            f,
+            separators=(",", ":"),
+        )
 
     rss_xml = build_rss_xml(filings, base_url=base_url, limit=50)
     with open(os.path.join(out_dir, "feed.xml"), "w", encoding="utf-8") as f:
@@ -929,6 +940,7 @@ def build_site(
         "out_dir": out_dir,
         "total_filings": len(filings),
         "public_index_count": len(public_slice),
+        "older_index_count": len(older_slice),
         "entity_pages": len(entity_urls),
         "month_pages": len(months),
         "screener_entities": len(screener_rows),
