@@ -19,6 +19,7 @@ from store import compute_stats, connect_db, query_active_filings
 
 SITE_BASE_URL = "https://harbour-tools.github.io/breach-ledger"
 PUBLIC_INDEX_LIMIT = 1000
+GOOGLE_VERIFICATION_FILE = "google0e5a623b731886b6.html"
 # An organization gets its own page if it filed with 2+ agencies or reported at least this many people affected.
 ENTITY_PAGE_MIN_TOTAL = 50_000
 ENTITY_PAGE_LIMIT = 2000
@@ -674,7 +675,7 @@ def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
         "    <section class=\"methodology\" style=\"margin-top:20px;\">\n"
         "      <h3>Attribution &amp; Corrections</h3>\n"
         "      <p>Records on this page are reproduced verbatim from official public government portals and grouped only by strict legal-suffix normalization. If an official agency filing has been amended or withdrawn, open a <a href=\"https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request\" target=\"_blank\" rel=\"noopener noreferrer\">correction request</a> with the official agency URL.</p>\n"
-        f"      <p>Need to know when a vendor appears in a new filing? <a href=\"{ALERT_REQUEST_URL}\" target=\"_blank\" rel=\"noopener noreferrer\">Ask for hosted alerts</a> or browse <a href=\"../months/index.html\">filings by month</a>.</p>\n"
+        f"      <p>Need to know when a vendor appears in a new filing? <a href=\"{ALERT_REQUEST_URL}?from=entity\" target=\"_blank\" rel=\"noopener noreferrer\">Ask for hosted alerts</a> or browse <a href=\"../months/index.html\">filings by month</a>.</p>\n"
         "    </section>\n"
         "  </main>\n</body>\n</html>\n"
     )
@@ -701,7 +702,8 @@ def build_site(
         shutil.rmtree(entity_dir)
     os.makedirs(entity_dir, exist_ok=True)
 
-    for fname in ("styles.css", "app.js"):
+    # google*.html proves site ownership to Search Console; Google re-checks it, so it must stay published
+    for fname in ("styles.css", "app.js", GOOGLE_VERIFICATION_FILE):
         shutil.copyfile(os.path.join(templates_dir, fname), os.path.join(out_dir, fname))
 
     dataset_ld = build_dataset_jsonld(filings, stats, base_url=base_url)

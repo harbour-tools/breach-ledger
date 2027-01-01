@@ -13,7 +13,7 @@ MONTH_NAMES = (
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December",
 )
-ALERT_REQUEST_URL = "https://github.com/harbour-tools/breach-ledger/issues/new?template=hosted-alerts.yml"
+ALERT_REQUEST_URL = "https://tally.so/r/6DRzRJ"
 
 
 def month_label(month: str) -> str:
@@ -163,7 +163,7 @@ def render_month_page(
     parts.append(
         "    <p class=\"muted\">Names, dates and counts are copied from the official portals. Check the linked record before relying on one. "
         "Texas dates are when the AG published the notice. "
-        f"To be told when a vendor you use appears in a new filing, <a href=\"{ALERT_REQUEST_URL}\" target=\"_blank\" rel=\"noopener noreferrer\">ask for hosted alerts</a>.</p>\n"
+        f"To be told when a vendor you use appears in a new filing, <a href=\"{ALERT_REQUEST_URL}?from=month\" target=\"_blank\" rel=\"noopener noreferrer\">ask for hosted alerts</a>.</p>\n"
     )
     desc = f"{len(rows)} data breach filings from {label} on US state attorney general, SEC and HHS portals, with the largest reported totals and links to official records."
     return _page(

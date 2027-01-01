@@ -63,7 +63,7 @@ See [`examples/github-actions-vendor-watch.yml`](examples/github-actions-vendor-
 
 ### 4. Hosted alerts (not available yet)
 
-We are deciding whether to build a hosted version that checks a vendor list every day. The planned price is $49 a month for up to 100 vendors. If you would use it, [answer four short questions](https://github.com/harbour-tools/breach-ledger/issues/new?template=hosted-alerts.yml). Issues are public, so please leave out vendor names.
+We are deciding whether to build a hosted version that checks a vendor list every day. The planned price is $49 a month for up to 100 vendors. If you would use it, [answer five short questions](https://tally.so/r/6DRzRJ?from=readme). Your answers are private.
 
 ## Data Dictionary & Coverage Notes (`api/v1/filings.csv`)
 

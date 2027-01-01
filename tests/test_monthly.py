@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from build_site import _safe_slug
-from monthly import display_name, eligible_months, largest_reported, render_month_page, render_months_index
+from monthly import ALERT_REQUEST_URL, display_name, eligible_months, largest_reported, render_month_page, render_months_index
 
 
 def filing(n, org="Acme", key="acme", date="2026-12-01", source="TX_AG", total=None, juris=None, notice=""):
@@ -61,7 +61,7 @@ class MonthlyTests(unittest.TestCase):
 
     def test_large_single_agency_filing_gets_a_page(self):
         import tempfile
-        from build_site import build_site
+        from build_site import GOOGLE_VERIFICATION_FILE, build_site
         from sources import parse_or_html
         from store import connect_db, upsert_filings
 
@@ -75,6 +75,15 @@ class MonthlyTests(unittest.TestCase):
             res = build_site(os.path.join(td, "t.sqlite"), os.path.join(ROOT, "templates"), os.path.join(td, "site"))
             self.assertEqual(os.listdir(os.path.join(td, "site", "entity")), ["largehospital.html"])
             self.assertEqual(res["screener_entities"], 2)
+            # Search Console re-checks this file; losing it on a rebuild would drop site verification
+            with open(os.path.join(td, "site", GOOGLE_VERIFICATION_FILE), encoding="utf-8") as f:
+                self.assertEqual(f.read().strip(), f"google-site-verification: {GOOGLE_VERIFICATION_FILE}")
+            for page, origin in (("index.html", "home"), ("entity/largehospital.html", "entity"), ("months/index.html", None)):
+                with open(os.path.join(td, "site", page), encoding="utf-8") as f:
+                    content = f.read()
+                self.assertNotIn("hosted-alerts.yml", content)
+                if origin:
+                    self.assertIn(f"{ALERT_REQUEST_URL}?from={origin}", content)
 
 
 if __name__ == "__main__":
