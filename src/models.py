@@ -315,6 +315,32 @@ def extract_alias_keys(org_name: str, primary_key: str = "") -> list[str]:
     return out
 
 
+_WORD_RE = re.compile(r"[a-z0-9]+")
+
+
+def name_contains_key(org_name: str, key: str) -> bool:
+    """True if key covers one or more whole words of org_name, ignoring spaces and punctuation.
+
+    "PayPal" matches "Pay Pal Inc"; "Cisco" does not match "San Francisco" and
+    "Dell" does not match "Kirkland & Ellis". Mirrored by nameContainsKey in app.js.
+    """
+    words = _WORD_RE.findall(org_name.lower())
+    compact = "".join(words)
+    if not key or key not in compact:
+        return False
+    starts, ends, pos = set(), set(), 0
+    for w in words:
+        starts.add(pos)
+        pos += len(w)
+        ends.add(pos)
+    at = compact.find(key)
+    while at >= 0:
+        if at in starts and at + len(key) in ends:
+            return True
+        at = compact.find(key, at + 1)
+    return False
+
+
 @dataclass
 class BreachFiling:
     """Single verbatim statutory data breach filing from an official government source."""

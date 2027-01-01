@@ -39,7 +39,7 @@ python3 src/cli.py screen --csv vendors.csv --remote --format csv > vendor_revie
 python3 src/cli.py screen --csv vendors.csv --remote --fail-on-match
 ```
 
-> **Note:** Matches indicate normalized or substring hits against public US statutory filings and require human review against the linked official government record.
+> **Note:** Matches indicate normalized or whole-word name hits against public US statutory filings and require human review against the linked official government record.
 
 ### 2. Full self-hosted ingestion & webhook alerts
 

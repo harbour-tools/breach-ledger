@@ -408,6 +408,31 @@
     return out;
   }
 
+  // Whole-word match ignoring spaces/punctuation. Mirrors name_contains_key in models.py.
+  const nameWordsCache = new Map();
+  function nameContainsKey(orgName, key) {
+    let words = nameWordsCache.get(orgName);
+    if (!words) {
+      words = String(orgName || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+      words.compact = words.join("");
+      nameWordsCache.set(orgName, words);
+    }
+    const compact = words.compact;
+    if (!key || !compact.includes(key)) return false;
+    const starts = new Set();
+    const ends = new Set();
+    let pos = 0;
+    for (const w of words) {
+      starts.add(pos);
+      pos += w.length;
+      ends.add(pos);
+    }
+    for (let at = compact.indexOf(key); at >= 0; at = compact.indexOf(key, at + 1)) {
+      if (starts.has(at) && ends.has(at + key.length)) return true;
+    }
+    return false;
+  }
+
   function normalizeEntityKey(raw) {
     let s = String(raw || "").trim();
     s = s.replace(/\(\s*CIK\s+\d+\s*\)/gi, "");
@@ -537,7 +562,6 @@
     let partialCappedVendors = 0;
     for (const v of vendors) {
       const ek = normalizeEntityKey(v);
-      const qLow = v.toLowerCase();
       if (!ek) continue;
       const seenKeysForVendor = new Set();
       let vendorMatched = false;
@@ -561,7 +585,7 @@
         let hasMore = false;
         for (const ent of fullEntities) {
           if (seenKeysForVendor.has(ent[0])) continue;
-          if (ent[0].includes(ek) || ent[1].toLowerCase().includes(qLow)) {
+          if (nameContainsKey(ent[1], ek)) {
             if (partialCount < PARTIAL_CAP) {
               vendorMatched = true;
               seenKeysForVendor.add(ent[0]);

@@ -21,7 +21,7 @@ if SRC_DIR not in sys.path:
 
 from alerts import deliver_watchlist_alerts
 from build_site import SITE_BASE_URL, build_site
-from models import conservative_entity_key, extract_alias_keys
+from models import conservative_entity_key, extract_alias_keys, name_contains_key
 from sources import CONNECTORS
 from store import compute_stats, connect_db, log_ingest_run, query_active_filings, upsert_filings, validate_schema
 
@@ -326,7 +326,6 @@ def cmd_screen(args: argparse.Namespace) -> int:
     matched_vendors: set[str] = set()
     for vendor in vendors:
         ek = conservative_entity_key(vendor)
-        q_low = vendor.lower()
         if not ek:
             continue
         seen_keys: set[str] = set()
@@ -374,7 +373,7 @@ def cmd_screen(args: argparse.Namespace) -> int:
                     continue
                 if args.since and str(ent[4] or "") < args.since:
                     continue
-                if ek in ent[0] or q_low in str(ent[1]).lower():
+                if name_contains_key(str(ent[1]), ek):
                     if partial_count < partial_cap:
                         matched_vendors.add(vendor)
                         seen_keys.add(ent[0])
@@ -396,7 +395,7 @@ def cmd_screen(args: argparse.Namespace) -> int:
                         break
 
     review_note = (
-        "Matches indicate normalized or substring hits against public US statutory filings and "
+        "Matches indicate normalized or whole-word name hits against public US statutory filings and "
         "require human review against the official government record (not an automated breach determination)."
     )
     if args.format == "json":

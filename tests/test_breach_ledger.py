@@ -674,5 +674,35 @@ class TestStableIdsAndParsers(unittest.TestCase):
             self.assertEqual(js_results, py_results, "JS and Python extractAliasKeys diverged")
 
 
+    def test_contains_match_respects_word_edges_with_js_parity(self):
+        import shutil
+        import subprocess
+        from models import name_contains_key
+
+        cases = [
+            ("San Francisco-Marin Food Bank", "cisco", False),
+            ("Kirkland & Ellis LLP", "dell", False),
+            ("Zoomcar Holdings, Inc. (ZCAR, ZCARW)", "zoom", False),
+            ("Cisco Systems, Inc.", "cisco", True),
+            ("Conduent Business Services, LLC", "conduent", True),
+            ("GEICO (Delta Dental of California)", "deltadental", True),
+            ("Pay Pal Inc", "paypal", True),
+            ("Kohl\u2019s Department Stores", "kohls", True),
+            ("Francisco Cisco Partners", "cisco", True),
+            ("Anything", "", False),
+        ]
+        py = [name_contains_key(n, k) for n, k, _ in cases]
+        self.assertEqual(py, [want for _, _, want in cases])
+        if shutil.which("node"):
+            with open(os.path.join(TEMPLATES_DIR, "app.js"), encoding="utf-8") as fp:
+                src = fp.read()
+            snippet = src[src.index("const nameWordsCache"):src.index("function normalizeEntityKey(raw)")]
+            js = subprocess.check_output(
+                ["node", "-e", snippet + "\nconsole.log(JSON.stringify(" + json.dumps(cases) + ".map(([n, k]) => nameContainsKey(n, k))));"],
+                text=True,
+            )
+            self.assertEqual(json.loads(js), py, "JS and Python contains matching diverged")
+
+
 if __name__ == "__main__":
     unittest.main()
