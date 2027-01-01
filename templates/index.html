@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BreachLedger — US Statutory Data Breach Filings Index</title>
+  <meta name="description" content="Daily normalized index of public US State Attorney General data breach disclosures (CA, TX, WA, OR, DE), SEC EDGAR Form 8-K Item 1.05, and HHS OCR HIPAA breach filings, with local bulk vendor screening." />
+  <link rel="alternate" type="application/rss+xml" title="BreachLedger RSS Feed" href="./feed.xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div>
+        <div class="brand-row">
+          <span class="brand-mark" aria-hidden="true">BL</span>
+          <h1>BreachLedger</h1>
+          <span class="badge">Public Government Filings</span>
+        </div>
+        <p class="subtitle">
+          Unified search and local bulk vendor screening across 7 official US federal &amp; state data breach portals (CA, TX, WA, OR, DE AGs, SEC 8-K Item 1.05, and HHS OCR HIPAA). Verbatim government records, refreshed regularly.
+        </p>
+      </div>
+      <nav class="header-links" aria-label="Primary">
+        <a href="./entities.html" class="btn btn-ghost">Organization Directory</a>
+        <a href="./feed.xml" class="btn btn-ghost">RSS Feed</a>
+        <a href="./api/v1/latest.json" class="btn btn-ghost">JSON Preview</a>
+        <a href="https://github.com/harbour-tools/breach-ledger" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Source CLI</a>
+        <a id="nav-pro-cta" href="#watchlist-pro" class="btn btn-primary" hidden>Pro Watchlist ($49/mo)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats-grid" aria-label="Database summary">
+      <div class="stat-card">
+        <div class="stat-label">Active Indexed Filings</div>
+        <div class="stat-value" id="stat-total">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Unique Normalized Names</div>
+        <div class="stat-value" id="stat-entities">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Multi-Jurisdiction Groups</div>
+        <div class="stat-value" id="stat-multi">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Latest Filing Date</div>
+        <div class="stat-value" id="stat-latest">—</div>
+      </div>
+    </section>
+
+    <section class="source-strip" id="source-strip" aria-label="Jurisdiction coverage"></section>
+
+    <section class="screener-panel" aria-label="Local bulk vendor portfolio screener">
+      <div class="screener-head">
+        <div>
+          <h2>Screen Your Vendor List <span class="badge badge-local">100% Local · Zero Upload</span></h2>
+          <p class="muted">
+            Paste up to 500 vendor names (one per line) or load a local CSV to cross-check your entire vendor inventory against all active organizations indexed across all 7 federal &amp; state portals. Matching runs locally in your browser; nothing leaves your device.
+          </p>
+        </div>
+        <div class="action-row">
+          <select id="screener-col" class="btn btn-sm btn-ghost" aria-label="CSV vendor name column" hidden></select>
+          <button id="btn-screener-sample" type="button" class="btn btn-sm btn-ghost">Load Sample</button>
+          <label class="btn btn-sm btn-ghost file-btn">
+            Load CSV/TXT
+            <input id="screener-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden />
+          </label>
+        </div>
+      </div>
+      <div class="screener-body">
+        <textarea
+          id="screener-input"
+          rows="4"
+          placeholder="Paste vendor names (one per line), e.g.:&#10;Vagaro&#10;Conduent&#10;Quest Diagnostics&#10;Ernst &amp; Young"
+          aria-label="Vendor names to screen"
+        ></textarea>
+        <div class="meta-row">
+          <div id="screener-meta" class="muted">Screens against the full 2024+ entity directory across all 7 official portals.</div>
+          <div class="action-row">
+            <button id="btn-screener-run" type="button" class="btn btn-sm btn-primary">Screen Vendors</button>
+            <button id="btn-screener-csv" type="button" class="btn btn-sm btn-ghost" hidden>Download Audit CSV</button>
+            <button id="btn-screener-wl" type="button" class="btn btn-sm btn-ghost" hidden>Download watchlist.json</button>
+            <button id="btn-screener-clear" type="button" class="btn btn-sm btn-ghost" hidden>Clear</button>
+          </div>
+        </div>
+        <div id="screener-results-wrap" class="screener-results" hidden>
+          <table>
+            <thead>
+              <tr>
+                <th>Your Vendor</th>
+                <th>Match Type</th>
+                <th>Official Filing Organization</th>
+                <th class="num">Filings</th>
+                <th>Jurisdictions</th>
+                <th>Latest</th>
+                <th class="num">Max Affected</th>
+                <th>Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="screener-results-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-panel" aria-label="Search and filter filings">
+      <div class="search-row">
+        <input
+          id="q"
+          type="search"
+          placeholder="Search recent filings by organization, PII type, cause, or filing ID…"
+          aria-label="Search filings"
+          autocomplete="off"
+        />
+        <select id="filter-source" aria-label="Filter by jurisdiction">
+          <option value="">All Jurisdictions (7)</option>
+          <option value="CA_AG">California AG</option>
+          <option value="TX_AG">Texas AG</option>
+          <option value="HHS_OCR">HHS OCR HIPAA</option>
+          <option value="OR_AG">Oregon AG</option>
+          <option value="WA_AG">Washington AG</option>
+          <option value="DE_AG">Delaware AG</option>
+          <option value="SEC_8K_105">SEC 8-K (Item 1.05)</option>
+        </select>
+        <select id="filter-year" aria-label="Filter by year">
+          <option value="">All Loaded Years</option>
+          <option value="2027">2027</option>
+          <option value="2026">2026</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+        <select id="filter-min-aff" aria-label="Filter by affected individuals">
+          <option value="0">Any Affected Count</option>
+          <option value="500">500+ affected</option>
+          <option value="5000">5,000+ affected</option>
+          <option value="50000">50,000+ affected</option>
+        </select>
+      </div>
+      <div class="meta-row">
+        <div id="result-meta" class="muted">Loading filings…</div>
+        <div class="action-row">
+          <button id="btn-export-csv" type="button" class="btn btn-sm btn-ghost">Export Filtered CSV (Max 100)</button>
+          <button id="btn-reset" type="button" class="btn btn-sm btn-ghost">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-wrap" aria-label="Filings table">
+      <table>
+        <thead>
+          <tr>
+            <th>Reported</th>
+            <th>Jurisdiction</th>
+            <th>Organization (Verbatim)</th>
+            <th class="num">Affected</th>
+            <th>Cause / Disclosed Details</th>
+            <th>Portal / Filing</th>
+          </tr>
+        </thead>
+        <tbody id="filings-body">
+          <tr><td colspan="6" class="empty-cell">Loading official filings…</td></tr>
+        </tbody>
+      </table>
+      <div class="pagination">
+        <button id="btn-prev" type="button" class="btn btn-sm btn-ghost" disabled>Previous</button>
+        <span id="page-info" class="muted">Page 1</span>
+        <button id="btn-next" type="button" class="btn btn-sm btn-ghost" disabled>Next</button>
+      </div>
+    </section>
+
+    <!-- Commercial Pro Watchlist section is revealed ONLY when a verified MoR checkout URL is configured -->
+    <section id="watchlist-pro" class="pricing-section" aria-label="Vendor Watchlist" hidden>
+      <div class="pricing-head">
+        <h2>Automated Vendor Watchlist ($49/mo)</h2>
+        <p class="muted">
+          Receive daily Slack, Discord, or signed JSON webhook alerts whenever any of up to 100 watched vendor names appears in a new US State AG or SEC Form 8-K Item 1.05 filing, keyed on ingestion time so late-reported filings are never missed.
+        </p>
+      </div>
+      <div class="pricing-grid">
+        <article class="plan-card">
+          <div class="plan-tier">Free Public Index</div>
+          <div class="plan-price">$0<span>/mo</span></div>
+          <ul>
+            <li>Instant browser search over the 1,000 most recent active filings</li>
+            <li>Public RSS feed (latest 50 filings) &amp; 100-record JSON preview</li>
+            <li>CSV export of up to 100 filtered rows</li>
+            <li>Self-hostable open-source Python ingestion CLI</li>
+          </ul>
+          <a href="./feed.xml" class="btn btn-ghost btn-block">Subscribe to RSS</a>
+        </article>
+
+        <article class="plan-card plan-featured">
+          <div class="plan-tier">Pro — Hosted Vendor Watchlist</div>
+          <div class="plan-price">$49<span>/mo</span></div>
+          <ul>
+            <li>Monitor up to <strong>100 vendor names</strong> across all tracked jurisdictions</li>
+            <li>Daily Slack, Discord, or HMAC-SHA256 signed JSON webhook alerts</li>
+            <li>Alert deduplication keyed on ingestion timestamp (catches late filings)</li>
+            <li>Full 2024+ historical CSV &amp; JSON dataset export</li>
+          </ul>
+          <a id="cta-pro" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Subscribe to Pro ($49/mo)</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="methodology" aria-label="Methodology and legal notice">
+      <h3>Coverage, Attribution &amp; Corrections</h3>
+      <p>
+        BreachLedger indexes publicly accessible statutory breach notifications published by the California Office of the Attorney General (2024+), Texas Office of the Attorney General (active published portal window starting Sep 2025), Washington Office of the Attorney General via <code>data.wa.gov</code> (2024+), Oregon Department of Justice (2024+), Delaware Department of Justice via <code>data.delaware.gov</code> (2024+), U.S. Securities and Exchange Commission EDGAR Form 8-K Item 1.05 filings (2024+), and U.S. HHS Office for Civil Rights HIPAA Breach Portal (active under-investigation reports affecting 500+ individuals, including Business Associate flags; resolved HHS archive cases are not currently included).
+      </p>
+      <p>
+        Organization names, dates, and affected-individual counts are reproduced verbatim from the originating public government record. Where an agency discloses only state-resident impact and not total impact, total affected is left blank rather than inferred. Filings removed from an official portal during a subsequent full refresh are automatically marked withdrawn and omitted from the active index. Cross-jurisdiction grouping uses strict legal-suffix normalization only (never probabilistic matching). BreachLedger is an informational index, not legal advice. If an official agency record has been amended or withdrawn, <a id="correction-link" href="https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request" target="_blank" rel="noopener noreferrer">submit a correction request</a> with the official agency URL.
+      </p>
+    </section>
+  </main>
+
+  <div id="detail-modal" class="modal" hidden aria-modal="true" role="dialog" aria-labelledby="modal-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span id="modal-source" class="pill"></span>
+          <h2 id="modal-title"></h2>
+        </div>
+        <button id="modal-close" type="button" class="btn btn-sm btn-ghost" aria-label="Close">Close</button>
+      </div>
+      <dl id="modal-fields" class="detail-grid"></dl>
+      <div id="modal-related-wrap" hidden>
+        <h4>Other Filings with Same Normalized Name</h4>
+        <ul id="modal-related" class="related-list"></ul>
+      </div>
+      <div class="modal-footer">
+        <a id="modal-source-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open Official Portal / Filing</a>
+        <a id="modal-notice-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" hidden>Official Notice Letter</a>
+        <a id="modal-entity-link" href="#" class="btn btn-ghost" hidden>Entity Page</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Built by <a href="https://github.com/harbour-tools" target="_blank" rel="noopener noreferrer">Harbour Tools</a> · <a href="./entities.html">Organization Directory</a> · <a href="https://github.com/harbour-tools/breach-ledger" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+      <span id="footer-updated" class="muted">Refreshed from official portals</span>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
