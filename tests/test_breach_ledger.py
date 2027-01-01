@@ -368,6 +368,111 @@ class TestStableIdsAndParsers(unittest.TestCase):
                 ent_idx = json.load(fp)
             self.assertEqual(ent_idx["total_filings"], 6)
             self.assertGreaterEqual(ent_idx["total_entities"], 4)
+            # Validate benchmarks.json and insights.html
+            self.assertTrue(os.path.isfile(os.path.join(site_dir, "insights.html")))
+            with open(os.path.join(site_dir, "api", "v1", "benchmarks.json"), encoding="utf-8") as fp:
+                bm = json.load(fp)
+            self.assertEqual(bm["total_active_filings"], 6)
+            # TX_AG excluded from lag; OR_AG has 14d lag and 29d dwell (11/16 -> 12/15)
+            self.assertEqual(bm["disclosure_lag"]["n"], 1)
+            self.assertEqual(bm["disclosure_lag"]["median_days"], 14)
+            self.assertEqual(bm["paired_dwell_vs_lag"]["n"], 1)
+            self.assertEqual(bm["paired_dwell_vs_lag"]["median_dwell_days"], 29)
+            self.assertEqual(bm["paired_dwell_vs_lag"]["median_lag_days"], 14)
+
+    def test_cli_screen_local_csv_json_fail_on_match_and_remote_url_guard(self):
+        import subprocess
+        from cli import _validate_remote_index_url
+
+        # SSRF / scheme / numeric literal / trailing dot guard on remote index URL
+        with self.assertRaises(ValueError):
+            _validate_remote_index_url("http://harbour-tools.github.io/breach-ledger/api/v1/entity_index.json", resolve_dns=False)
+        with self.assertRaises(ValueError):
+            _validate_remote_index_url("https://127.0.0.1/entity_index.json", resolve_dns=False)
+        with self.assertRaises(ValueError):
+            _validate_remote_index_url("https://127.1/entity_index.json", resolve_dns=False)
+        with self.assertRaises(ValueError):
+            _validate_remote_index_url("https://localhost./entity_index.json", resolve_dns=False)
+        with self.assertRaises(ValueError):
+            _validate_remote_index_url("https://169.254.169.254/latest/meta-data", resolve_dns=False)
+        self.assertTrue(_validate_remote_index_url("https://harbour-tools.github.io/breach-ledger/api/v1/entity_index.json", resolve_dns=False))
+
+        with tempfile.TemporaryDirectory() as td:
+            cli_py = os.path.join(SRC_DIR, "cli.py")
+            # Missing local DB must fail closed (exit 2), NOT give a false NO_MATCHES exit 0
+            proc_missing = subprocess.run(
+                [sys.executable, cli_py, "--db", os.path.join(td, "missing.sqlite"), "screen", "--vendors", "Vagaro"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_missing.returncode, 2)
+
+            db_path = os.path.join(td, "scr.sqlite")
+            conn = connect_db(db_path)
+            ca = parse_ca_csv(
+                'Organization Name,"Date(s) of Breach  (if known)",Reported Date\n'
+                '"Vagaro, Inc.",11/01/2026,12/21/2026\n'
+                '"Conduent Business Services, LLC",10/01/2026,12/15/2026\n',
+                min_year=2024,
+            )
+            upsert_filings(conn, ca)
+            conn.close()
+
+            # Unrecognized multi-column CSV without --column must fail closed (exit 2)
+            ambig_csv = os.path.join(td, "ambig.csv")
+            with open(ambig_csv, "w", encoding="utf-8") as fp:
+                fp.write("ID,Third Party\n1,Vagaro\n")
+            proc_ambig = subprocess.run(
+                [sys.executable, cli_py, "--db", db_path, "screen", "--csv", ambig_csv],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_ambig.returncode, 2)
+            # Passing explicit --column "Third Party" succeeds
+            proc_explicit = subprocess.run(
+                [sys.executable, cli_py, "--db", db_path, "screen", "--csv", ambig_csv, "--column", "Third Party", "--format", "json"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_explicit.returncode, 0)
+            self.assertEqual(json.loads(proc_explicit.stdout)["vendors_matched"], 1)
+
+            csv_path = os.path.join(td, "vendors.csv")
+            with open(csv_path, "w", encoding="utf-8") as fp:
+                fp.write("ID,Vendor Name,Tier\n1,Vagaro,Critical\n2,Conduent,High\n3,NotBreachedCo,Low\n")
+
+            proc = subprocess.run(
+                [sys.executable, cli_py, "--db", db_path, "screen", "--csv", csv_path, "--format", "json", "--fail-on-match"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 1)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "REVIEW_REQUIRED")
+            self.assertEqual(payload["vendors_screened"], 3)
+            self.assertEqual(payload["vendors_matched"], 2)
+            self.assertEqual(payload["matches_count"], 2)
+            types = {m["vendor_input"]: m["match_type"] for m in payload["matches"]}
+            self.assertEqual(types["Vagaro"], "Exact")
+            self.assertEqual(types["Conduent"], "Contains")
+
+            # --since filters out older matches (Conduent 2026-12-15 excluded, Vagaro 2026-12-21 included)
+            proc_since = subprocess.run(
+                [sys.executable, cli_py, "--db", db_path, "screen", "--csv", csv_path, "--since", "2026-12-20", "--format", "json", "--fail-on-match"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_since.returncode, 1)
+            self.assertEqual(json.loads(proc_since.stdout)["matches_count"], 1)
+
+            # Clean vendor exits 0 even with --fail-on-match
+            proc_clean = subprocess.run(
+                [sys.executable, cli_py, "--db", db_path, "screen", "--vendors", "CleanVendorXYZ", "--format", "json", "--fail-on-match"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_clean.returncode, 0)
+            self.assertEqual(json.loads(proc_clean.stdout)["status"], "NO_MATCHES")
 
     def test_cli_alert_watchlist_file_handles_commas_in_names(self):
         import subprocess

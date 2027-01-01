@@ -6,7 +6,8 @@ import json
 import os
 import re
 import shutil
-from collections import defaultdict
+import statistics
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
@@ -113,6 +114,352 @@ def _safe_slug(entity_key: str) -> str:
     return re.sub(r"[^a-z0-9]", "", entity_key.lower())[:64]
 
 
+def _percentile(sorted_vals: list[int], q: float) -> int | None:
+    if not sorted_vals:
+        return None
+    idx = int(q * (len(sorted_vals) - 1))
+    return sorted_vals[idx]
+
+
+def compute_benchmarks(filings: list[dict], stats: dict, entity_page_set: set[str]) -> dict:
+    """Compute transparent empirical disclosure benchmarks from active filings."""
+    lag_sources = ("WA_AG", "OR_AG", "DE_AG")
+    lag_by_source: dict[str, dict] = {}
+    all_lags: list[int] = []
+    total_lag_excluded = 0
+    total_dwell_excluded = 0
+    paired_dwell: list[int] = []
+    paired_lag: list[int] = []
+
+    for src in lag_sources:
+        lags: list[int] = []
+        dwells: list[int] = []
+        excluded = 0
+        dwell_excluded = 0
+        for f in filings:
+            if f["source"] != src:
+                continue
+            lag_val: int | None = None
+            dwell_val: int | None = None
+            if f.get("discovered_date") and f.get("reported_date"):
+                d = compute_day_delta(f["discovered_date"], f["reported_date"])
+                if d is not None and 0 <= d <= 1500:
+                    lag_val = d
+                    lags.append(d)
+                    all_lags.append(d)
+                else:
+                    excluded += 1
+                    total_lag_excluded += 1
+            if f.get("breach_start_date") and f.get("discovered_date"):
+                dw = compute_day_delta(f["breach_start_date"], f["discovered_date"])
+                if dw is not None and 0 <= dw <= 2000:
+                    dwell_val = dw
+                    dwells.append(dw)
+                else:
+                    dwell_excluded += 1
+                    total_dwell_excluded += 1
+            if lag_val is not None and dwell_val is not None:
+                paired_dwell.append(dwell_val)
+                paired_lag.append(lag_val)
+        lags_s = sorted(lags)
+        lag_by_source[src] = {
+            "n": len(lags),
+            "excluded": excluded,
+            "median_days": round(statistics.median(lags), 1) if lags else None,
+            "p75_days": _percentile(lags_s, 0.75),
+            "p90_days": _percentile(lags_s, 0.90),
+            "over_90d": sum(1 for x in lags if x > 90),
+            "over_180d": sum(1 for x in lags if x > 180),
+            "dwell_n": len(dwells),
+            "dwell_excluded": dwell_excluded,
+            "dwell_median_days": round(statistics.median(dwells), 1) if dwells else None,
+        }
+
+    all_lags_s = sorted(all_lags)
+    over_90d = sum(1 for x in all_lags if x > 90)
+    over_180d = sum(1 for x in all_lags if x > 180)
+    disclosure_lag = {
+        "unit": "statutory_filings",
+        "unit_note": "Filing-level counts (not deduplicated incidents): a multi-state breach filed in WA, OR, and DE is counted once per portal filing.",
+        "sources_included": list(lag_sources),
+        "excluded_portals_note": "TX_AG is excluded because its portal date reflects AG website publication date rather than company notice date. CA_AG, SEC_8K_105, and HHS_OCR do not expose structured discovery dates in their bulk feeds.",
+        "n": len(all_lags),
+        "excluded_outliers_or_invalid": total_lag_excluded,
+        "dwell_excluded_outliers_or_invalid": total_dwell_excluded,
+        "median_days": round(statistics.median(all_lags), 1) if all_lags else None,
+        "p75_days": _percentile(all_lags_s, 0.75),
+        "p90_days": _percentile(all_lags_s, 0.90),
+        "over_90d": over_90d,
+        "over_90d_pct": round(100.0 * over_90d / len(all_lags), 1) if all_lags else None,
+        "over_180d": over_180d,
+        "over_180d_pct": round(100.0 * over_180d / len(all_lags), 1) if all_lags else None,
+        "by_source": lag_by_source,
+    }
+
+    lag_gt_dwell = sum(1 for l_val, d_val in zip(paired_lag, paired_dwell) if l_val > d_val)
+    paired_dwell_vs_lag = {
+        "scope_note": "Strict paired filing-level sample across WA_AG, OR_AG, and DE_AG containing only filings with valid breach start (0–2,000d dwell), discovery, and portal reported dates (0–1,500d lag) on the exact same record.",
+        "n": len(paired_lag),
+        "dwell_excluded_outliers_or_invalid": total_dwell_excluded,
+        "median_dwell_days": round(statistics.median(paired_dwell), 1) if paired_dwell else None,
+        "median_lag_days": round(statistics.median(paired_lag), 1) if paired_lag else None,
+        "lag_exceeds_dwell_count": lag_gt_dwell,
+        "lag_exceeds_dwell_pct": round(100.0 * lag_gt_dwell / len(paired_lag), 1) if paired_lag else None,
+    }
+
+    # HHS OCR HIPAA Business Associate breakdown scoped to the latest HHS export snapshot (avoids stale archived statuses)
+    hhs_all = [f for f in filings if f["source"] == "HHS_OCR" and f.get("affected_total") is not None]
+    latest_hhs_seen = max((f.get("last_seen_utc") or "" for f in hhs_all), default="")
+    # Keep rows seen in the latest HHS ingest window (same ISO date/hour prefix, or exact timestamp)
+    hhs_current = [f for f in hhs_all if (not latest_hhs_seen or (f.get("last_seen_utc") or "")[:16] == latest_hhs_seen[:16])]
+    hhs_ba_rows = [f for f in hhs_current if "Business Associate" in (f.get("breach_cause") or "")]
+    hhs_no_ba_rows = [f for f in hhs_current if "Business Associate" not in (f.get("breach_cause") or "")]
+    ba_vals = [int(f["affected_total"]) for f in hhs_ba_rows]
+    no_ba_vals = [int(f["affected_total"]) for f in hhs_no_ba_rows]
+    ba_sum = sum(ba_vals)
+    no_ba_sum = sum(no_ba_vals)
+    hhs_tot_cases = len(ba_vals) + len(no_ba_vals)
+    hhs_tot_aff = ba_sum + no_ba_sum
+    top_ba = max(hhs_ba_rows, key=lambda r: int(r["affected_total"])) if hhs_ba_rows else None
+    top_ba_aff = int(top_ba["affected_total"]) if top_ba else 0
+    ba_sum_excl_top = ba_sum - top_ba_aff
+    hhs_tot_excl_top = hhs_tot_aff - top_ba_aff
+    hhs_ba = {
+        "scope_note": "Scoped strictly to filings present in the latest HHS OCR HIPAA active-cases export (500+ individuals, 2024+); excludes resolved HHS archive cases. Affected totals are filing-level headcounts, not deduplicated unique individuals.",
+        "snapshot_utc": latest_hhs_seen,
+        "total_cases": hhs_tot_cases,
+        "ba_cases": len(ba_vals),
+        "no_ba_cases": len(no_ba_vals),
+        "ba_case_pct": round(100.0 * len(ba_vals) / hhs_tot_cases, 1) if hhs_tot_cases else None,
+        "ba_median_affected": round(statistics.median(ba_vals), 1) if ba_vals else None,
+        "no_ba_median_affected": round(statistics.median(no_ba_vals), 1) if no_ba_vals else None,
+        "ba_total_affected": ba_sum,
+        "no_ba_total_affected": no_ba_sum,
+        "ba_affected_share_pct": round(100.0 * ba_sum / hhs_tot_aff, 1) if hhs_tot_aff else None,
+        "top_ba_org": top_ba["org_name"] if top_ba else "",
+        "top_ba_affected": top_ba_aff if top_ba else None,
+        "ba_affected_share_excl_top_pct": (
+            round(100.0 * ba_sum_excl_top / hhs_tot_excl_top, 1) if hhs_tot_excl_top > 0 else None
+        ),
+    }
+
+    # Date span derived strictly from indexed filings
+    all_dates = [f["reported_date"] for f in filings if f.get("reported_date")]
+    min_year = min(all_dates)[:4] if all_dates else "2024"
+    max_year = max(all_dates)[:4] if all_dates else min_year
+
+    # Portal coverage & SEC overlap
+    sec_keys = {f["entity_key"] for f in filings if f["source"] == "SEC_8K_105" and f.get("entity_key")}
+    non_sec_keys = {f["entity_key"] for f in filings if f["source"] != "SEC_8K_105" and f.get("entity_key")}
+    monthly_counter: Counter[str] = Counter()
+    by_entity: dict[str, list[dict]] = defaultdict(list)
+    for f in filings:
+        rd = (f.get("reported_date") or "")[:7]
+        if len(rd) == 7 and rd[4] == "-":
+            monthly_counter[rd] += 1
+        ek = _safe_slug(f["entity_key"])
+        if ek and ek != "unknown":
+            by_entity[ek].append(f)
+
+    monthly_filings = [
+        {"month": m, "count": monthly_counter[m]}
+        for m in sorted(monthly_counter.keys(), reverse=True)[:18]
+    ]
+
+    top_multi = []
+    for ek, rows in sorted(
+        by_entity.items(),
+        key=lambda kv: (len({r["source"] for r in kv[1]}), len(kv[1]), max(r["reported_date"] for r in kv[1])),
+        reverse=True,
+    )[:15]:
+        srcs = sorted({r["source"] for r in rows})
+        aff_clean = [
+            int(v)
+            for v in (
+                (r["affected_total"] if (r["affected_total"] is not None and r["affected_total"] > 0) else r["affected_jurisdiction"])
+                for r in rows
+            )
+            if v is not None and v > 0
+        ]
+        top_multi.append(
+            {
+                "entity_key": ek,
+                "org_name": rows[0]["org_name"],
+                "source_count": len(srcs),
+                "sources": srcs,
+                "filings_count": len(rows),
+                "latest_date": max(r["reported_date"] for r in rows),
+                "max_affected": max(aff_clean) if aff_clean else None,
+                "has_page": ek in entity_page_set,
+            }
+        )
+
+    return {
+        "generated_utc": stats["generated_utc"],
+        "date_span": f"{min_year}–{max_year}" if min_year != max_year else min_year,
+        "total_active_filings": stats["total_filings"],
+        "unique_normalized_keys": stats["unique_entities"],
+        "multi_source_keys": stats["multi_source_entities"],
+        "normalization_caveat": "Entity counts use strict legal-suffix normalization only (no probabilistic fuzzy merging), so DBA names and subsidiaries are counted separately.",
+        "disclosure_lag": disclosure_lag,
+        "paired_dwell_vs_lag": paired_dwell_vs_lag,
+        "hhs_business_associate": hhs_ba,
+        "sec_overlap": {
+            "sec_unique_keys": len(sec_keys),
+            "non_sec_unique_keys": len(non_sec_keys),
+            "overlap_keys": len(sec_keys & non_sec_keys),
+        },
+        "sources": stats.get("sources", []),
+        "monthly_filings": monthly_filings,
+        "top_multi_jurisdiction": top_multi,
+    }
+
+
+def render_insights_page(bm: dict, base_url: str) -> str:
+    lag = bm["disclosure_lag"]
+    paired = bm["paired_dwell_vs_lag"]
+    hhs = bm["hhs_business_associate"]
+    sec = bm["sec_overlap"]
+
+    def _fnum(v: int | float | None, suffix: str = "") -> str:
+        if v is None:
+            return "—"
+        if isinstance(v, float) and v.is_integer():
+            return f"{int(v):,}{suffix}"
+        if isinstance(v, float):
+            return f"{v:,.1f}{suffix}"
+        return f"{v:,}{suffix}"
+
+    src_labels = {"WA_AG": "Washington AG", "OR_AG": "Oregon AG", "DE_AG": "Delaware AG"}
+    lag_rows = []
+    for code in ("WA_AG", "OR_AG", "DE_AG"):
+        d = lag["by_source"].get(code) or {}
+        lag_rows.append(
+            "<tr>"
+            f"<td><span class=\"pill\">{html.escape(src_labels[code])}</span></td>"
+            f"<td class=\"num\">{_fnum(d.get('n'))}</td>"
+            f"<td class=\"num\">{_fnum(d.get('median_days'), 'd')}</td>"
+            f"<td class=\"num\">{_fnum(d.get('p75_days'), 'd')}</td>"
+            f"<td class=\"num\">{_fnum(d.get('p90_days'), 'd')}</td>"
+            f"<td class=\"num\">{_fnum(d.get('over_90d'))}</td>"
+            f"<td class=\"num\">{_fnum(d.get('over_180d'))}</td>"
+            f"<td class=\"num\">{_fnum(d.get('dwell_median_days'), 'd')}</td>"
+            "</tr>"
+        )
+
+    max_mo = max((m["count"] for m in bm["monthly_filings"]), default=1) or 1
+    month_bars = []
+    for m in bm["monthly_filings"]:
+        pct = max(2, int(round(100.0 * m["count"] / max_mo)))
+        month_bars.append(
+            "<div class=\"bar-row\">"
+            f"<span class=\"mono\">{html.escape(m['month'])}</span>"
+            f"<div class=\"bar-track\"><div class=\"bar-fill\" style=\"width:{pct}%\"></div></div>"
+            f"<span class=\"num\">{m['count']:,}</span>"
+            "</div>"
+        )
+
+    multi_rows = []
+    for row in bm["top_multi_jurisdiction"]:
+        org_cell = (
+            f"<a href=\"./entity/{html.escape(row['entity_key'])}.html\">{html.escape(row['org_name'])}</a>"
+            if row["has_page"]
+            else html.escape(row["org_name"])
+        )
+        multi_rows.append(
+            "<tr>"
+            f"<td class=\"org-name\">{org_cell}</td>"
+            f"<td class=\"num\">{row['source_count']}</td>"
+            f"<td>{html.escape(', '.join(row['sources']))}</td>"
+            f"<td class=\"num\">{row['filings_count']}</td>"
+            f"<td class=\"mono\">{html.escape(row['latest_date'])}</td>"
+            f"<td class=\"num\">{_fnum(row['max_affected'])}</td>"
+            "</tr>"
+        )
+
+    top_ba_note = ""
+    if hhs.get("top_ba_org") and hhs.get("top_ba_affected"):
+        top_ba_note = (
+            f" Note: one large vendor filing ({html.escape(hhs['top_ba_org'])}, "
+            f"{hhs['top_ba_affected']:,} individuals) heavily skews total headcount. "
+            f"Excluding that single filing, Business Associates still account for "
+            f"<strong>{_fnum(hhs.get('ba_affected_share_excl_top_pct'), '%')}</strong> of affected individuals "
+            f"(vs <strong>{_fnum(hhs.get('ba_affected_share_pct'), '%')}</strong> overall) across "
+            f"<strong>{_fnum(hhs.get('ba_case_pct'), '%')}</strong> of active HHS cases."
+        )
+
+    date_span = bm.get("date_span") or "2024–2026"
+    return (
+        "<!doctype html>\n<html lang=\"en\">\n<head>\n"
+        "  <meta charset=\"utf-8\" />\n"
+        "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n"
+        f"  <title>US Statutory Data Breach Benchmarks ({html.escape(date_span)}) | BreachLedger</title>\n"
+        "  <meta name=\"description\" content=\"Filing-level benchmarks on US statutory data breach disclosure lag, breach dwell time, HHS HIPAA Business Associate flags, and multi-portal filing coverage.\" />\n"
+        f"  <link rel=\"canonical\" href=\"{html.escape(base_url)}/insights.html\" />\n"
+        "  <link rel=\"stylesheet\" href=\"./styles.css\" />\n"
+        "</head>\n<body>\n"
+        "  <header class=\"site-header\"><div class=\"wrap header-inner\">\n"
+        "    <div>\n"
+        "      <div class=\"brand-row\"><span class=\"brand-mark\">BL</span><h1><a href=\"./index.html\">BreachLedger</a></h1><span class=\"badge\">Disclosure Benchmarks</span></div>\n"
+        f"      <p class=\"subtitle\">Auto-computed filing-level metrics across {bm['total_active_filings']:,} indexed US statutory filings ({html.escape(date_span)}) from 7 official federal &amp; state portals. Machine-readable JSON: <a href=\"./api/v1/benchmarks.json\">benchmarks.json</a>.</p>\n"
+        "    </div>\n"
+        "    <nav class=\"header-links\">\n"
+        "      <a href=\"./index.html\" class=\"btn btn-primary\">Vendor Screener &amp; Search</a>\n"
+        "      <a href=\"./entities.html\" class=\"btn btn-ghost\">Organization Directory</a>\n"
+        "      <a href=\"./api/v1/benchmarks.json\" class=\"btn btn-ghost\">Benchmarks JSON</a>\n"
+        "      <a href=\"./feed.xml\" class=\"btn btn-ghost\">RSS Feed</a>\n"
+        "    </nav>\n"
+        "  </div></header>\n"
+        "  <main class=\"wrap\" style=\"padding-top:16px;padding-bottom:32px;\">\n"
+        "    <section class=\"stats-grid\" aria-label=\"Headline benchmark metrics\">\n"
+        f"      <div class=\"stat-card\"><div class=\"stat-label\">Median Discovery → AG Filing Lag</div><div class=\"stat-value\">{_fnum(lag.get('median_days'), ' days')}</div><div class=\"muted\">n={lag['n']:,} filings (WA, OR, DE AGs)</div></div>\n"
+        f"      <div class=\"stat-card\"><div class=\"stat-label\">Filings Over 90 Days Post-Discovery</div><div class=\"stat-value\">{_fnum(lag.get('over_90d_pct'), '%')}</div><div class=\"muted\">{lag['over_90d']:,} filings (&gt;180d: {_fnum(lag.get('over_180d_pct'), '%')})</div></div>\n"
+        f"      <div class=\"stat-card\"><div class=\"stat-label\">Lag Exceeded Dwell Time (Paired)</div><div class=\"stat-value\">{_fnum(paired.get('lag_exceeds_dwell_pct'), '%')}</div><div class=\"muted\">n={paired['n']:,} same-filing pairs</div></div>\n"
+        f"      <div class=\"stat-card\"><div class=\"stat-label\">HHS BA Share (Excl. Top Outlier)</div><div class=\"stat-value\">{_fnum(hhs.get('ba_affected_share_excl_top_pct'), '%')}</div><div class=\"muted\">From {_fnum(hhs.get('ba_case_pct'), '%')} of current HHS snapshot</div></div>\n"
+        "    </section>\n"
+        "    <section class=\"insights-section\">\n"
+        "      <h2>1. Discovery-to-Filing Disclosure Lag &amp; Paired Dwell Time (Filing-Level)</h2>\n"
+        f"      <p>Across <strong>{lag['n']:,}</strong> statutory filings with valid official discovery and portal-reported dates (Washington, Oregon, and Delaware AGs; {lag['excluded_outliers_or_invalid']} invalid or &gt;1,500-day lag records and {lag['dwell_excluded_outliers_or_invalid']} invalid or &gt;2,000-day dwell records excluded), the median interval from discovery to state AG filing is <strong>{_fnum(lag.get('median_days'), ' days')}</strong> and the 90th percentile is <strong>{_fnum(lag.get('p90_days'), ' days')}</strong>.</p>\n"
+        f"      <p>Restricting strictly to the <strong>{paired['n']:,}</strong> filings that disclose all three dates (breach start, discovery, and portal reported) on the exact same record, median dwell time (start → discovery) is <strong>{_fnum(paired.get('median_dwell_days'), ' days')}</strong> vs a median reporting interval (discovery → AG filing) of <strong>{_fnum(paired.get('median_lag_days'), ' days')}</strong>. In <strong>{_fnum(paired.get('lag_exceeds_dwell_pct'), '%')}</strong> ({paired['lag_exceeds_dwell_count']:,}/{paired['n']:,}) of paired filings, the post-discovery filing interval exceeded dwell time.</p>\n"
+        f"      <div class=\"callout-note\">{html.escape(lag['unit_note'])} {html.escape(lag['excluded_portals_note'])}</div>\n"
+        "      <div class=\"table-wrap\"><table><thead><tr>"
+        "<th>Portal</th><th class=\"num\">Filings (n)</th><th class=\"num\">Median Lag</th><th class=\"num\">75th Pct</th><th class=\"num\">90th Pct</th><th class=\"num\">&gt;90 Days</th><th class=\"num\">&gt;180 Days</th><th class=\"num\">Median Dwell</th>"
+        "</tr></thead><tbody>\n"
+        + "\n".join(lag_rows)
+        + "\n      </tbody></table></div>\n"
+        "    </section>\n"
+        "    <section class=\"insights-section\">\n"
+        "      <h2>2. Business Associate Flag Breakdown (HHS OCR HIPAA Reports)</h2>\n"
+        f"      <p>In the latest HHS OCR HIPAA active-cases snapshot (<strong>{hhs['total_cases']:,}</strong> reports affecting 500+ individuals), <strong>{hhs['ba_cases']:,} ({_fnum(hhs.get('ba_case_pct'), '%')})</strong> carry a Business Associate flag, compared with <strong>{hhs['no_ba_cases']:,}</strong> filings without a Business Associate flag. Reports with a Business Associate flag show a higher median reported count (<strong>{_fnum(hhs.get('ba_median_affected'))}</strong> vs <strong>{_fnum(hhs.get('no_ba_median_affected'))}</strong>) and represent <strong>{hhs['ba_total_affected']:,}</strong> of <strong>{hhs['ba_total_affected'] + hhs['no_ba_total_affected']:,}</strong> filing-level affected headcounts ({_fnum(hhs.get('ba_affected_share_pct'), '%')}).{top_ba_note}</p>\n"
+        f"      <div class=\"callout-note\">{html.escape(hhs['scope_note'])}</div>\n"
+        "    </section>\n"
+        "    <section class=\"insights-section\">\n"
+        "      <h2>3. Multi-Portal Coverage &amp; SEC Form 8-K Blind Spot</h2>\n"
+        f"      <p>Monitoring SEC Form 8-K Item 1.05 alone covers <strong>{sec['sec_unique_keys']:,}</strong> strictly normalized public-company keys (only <strong>{sec['overlap_keys']:,}</strong> of which also appear under the same normalized key in the 6 State AG &amp; HHS portals), compared with <strong>{sec['non_sec_unique_keys']:,}</strong> normalized keys across State AGs and HHS OCR. Private SaaS vendors, healthcare business associates, law firms, and regional suppliers rarely file Form 8-K.</p>\n"
+        f"      <div class=\"callout-note\">{html.escape(bm['normalization_caveat'])}</div>\n"
+        "      <h3>Top Multi-Jurisdiction Organizations (Strictly Normalized)</h3>\n"
+        "      <div class=\"table-wrap\"><table><thead><tr>"
+        "<th>Organization (Verbatim Primary)</th><th class=\"num\">Portals</th><th>Jurisdictions</th><th class=\"num\">Filings</th><th>Latest</th><th class=\"num\">Max Disclosed Affected</th>"
+        "</tr></thead><tbody>\n"
+        + "\n".join(multi_rows)
+        + "\n      </tbody></table></div>\n"
+        "    </section>\n"
+        "    <section class=\"insights-section\">\n"
+        "      <h2>4. Monthly Filing Volume (Latest 18 Months Across 7 Portals)</h2>\n"
+        "      <p>Note: Texas AG's active published portal window begins September 2025, which increases monthly totals from 2025-09 onward.</p>\n"
+        "      <div class=\"bar-list\">\n"
+        + "\n".join(month_bars)
+        + "\n      </div>\n"
+        "    </section>\n"
+        "  </main>\n"
+        "  <footer class=\"site-footer\"><div class=\"wrap footer-inner\">\n"
+        "    <span>Built by <a href=\"https://github.com/harbour-tools\" target=\"_blank\" rel=\"noopener noreferrer\">Harbour Tools</a> · <a href=\"./index.html\">Search &amp; Vendor Screener</a> · <a href=\"https://github.com/harbour-tools/breach-ledger\" target=\"_blank\" rel=\"noopener noreferrer\">GitHub (MIT)</a></span>\n"
+        f"    <span class=\"muted\">Generated {html.escape(bm['generated_utc'])}</span>\n"
+        "  </div></footer>\n"
+        "</body>\n</html>\n"
+    )
+
+
 def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
     primary_name = rows[0]["org_name"]
     esc_name = html.escape(primary_name)
@@ -160,7 +507,7 @@ def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
         "      <div class=\"brand-row\"><span class=\"brand-mark\">BL</span><h1><a href=\"../index.html\">BreachLedger</a></h1></div>\n"
         f"      <p class=\"subtitle\">Verbatim public US statutory filings grouped by normalized name: <strong>{esc_name}</strong></p>\n"
         "    </div>\n"
-        "    <nav class=\"header-links\"><a href=\"../index.html\" class=\"btn btn-ghost\">← Back to Search</a><a href=\"../feed.xml\" class=\"btn btn-ghost\">RSS Feed</a></nav>\n"
+        "    <nav class=\"header-links\"><a href=\"../index.html\" class=\"btn btn-ghost\">← Back to Search</a><a href=\"../insights.html\" class=\"btn btn-ghost\">Benchmarks</a><a href=\"../feed.xml\" class=\"btn btn-ghost\">RSS Feed</a></nav>\n"
         "  </div></header>\n"
         "  <main class=\"wrap\" style=\"padding-top:20px;padding-bottom:32px;\">\n"
         f"    <p class=\"muted\" style=\"margin-bottom:12px;\">{len(rows)} public filing(s) across {len(sources)} jurisdiction(s): {esc_sources}. Latest reported date: {html.escape(latest_date)}.</p>\n"
@@ -272,7 +619,7 @@ def build_site(
         "      <div class=\"brand-row\"><span class=\"brand-mark\">BL</span><h1><a href=\"./index.html\">BreachLedger</a></h1></div>\n"
         f"      <p class=\"subtitle\">Crawlable directory of {len(entity_slugs)} organizations grouped by strict legal-suffix normalization.</p>\n"
         "    </div>\n"
-        "    <nav class=\"header-links\"><a href=\"./index.html\" class=\"btn btn-ghost\">← Search Index</a><a href=\"./feed.xml\" class=\"btn btn-ghost\">RSS Feed</a></nav>\n"
+        "    <nav class=\"header-links\"><a href=\"./index.html\" class=\"btn btn-ghost\">← Search Index</a><a href=\"./insights.html\" class=\"btn btn-ghost\">Benchmarks</a><a href=\"./feed.xml\" class=\"btn btn-ghost\">RSS Feed</a></nav>\n"
         "  </div></header>\n"
         "  <main class=\"wrap\" style=\"padding-top:20px;padding-bottom:32px;\">\n"
         "    <section class=\"table-wrap\"><table><thead><tr>"
@@ -287,6 +634,12 @@ def build_site(
 
     # Build compact full-database entity screening index (covers 100% of active entities across all 7 sources)
     entity_page_set = set(entity_slugs)
+    benchmarks = compute_benchmarks(filings, stats, entity_page_set)
+    with open(os.path.join(api_dir, "benchmarks.json"), "w", encoding="utf-8") as f:
+        json.dump(benchmarks, f, indent=2)
+    with open(os.path.join(out_dir, "insights.html"), "w", encoding="utf-8") as f:
+        f.write(render_insights_page(benchmarks, base_url))
+
     screener_rows = []
     for ek, rows in sorted(
         by_entity.items(),
@@ -345,6 +698,7 @@ def build_site(
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     url_nodes = [
         f"  <url><loc>{escape(base_url)}/</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
+        f"  <url><loc>{escape(base_url)}/insights.html</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
         f"  <url><loc>{escape(base_url)}/entities.html</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
         f"  <url><loc>{escape(base_url)}/feed.xml</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
     ]
