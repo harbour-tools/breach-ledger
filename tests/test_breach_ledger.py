@@ -502,6 +502,76 @@ class TestStableIdsAndParsers(unittest.TestCase):
             # Must match ONLY Vagaro, Inc., NOT "Unrelated Co, Inc."
             self.assertEqual(res["matched"], 1)
 
+    def test_filings_csv_export_formula_safety_and_dataset_jsonld(self):
+        import csv
+        import re
+
+        with tempfile.TemporaryDirectory() as td:
+            db_path = os.path.join(td, "csv.sqlite")
+            out_dir = os.path.join(td, "site")
+            conn = connect_db(db_path)
+            or_rows = parse_or_html(
+                "<table><tr><th>Organization</th><th>Reported Date</th><th>Date(s) of Breach</th><th>Date of Discovery</th><th>Notice Date</th><th>Total Affected</th></tr>"
+                '<tr><td>=HYPERLINK("http://evil.example","Click")</td><td>11/20/2026</td><td>10/01/2026</td><td>10/10/2026</td><td>11/20/2026</td><td>60000</td></tr>'
+                "<tr><td>  +Formula Corp, Inc.</td><td>11/25/2026</td><td>10/01/2026</td><td>10/15/2026</td><td>11/25/2026</td><td>500</td></tr></table>",
+                min_year=2024,
+            )
+            tx_rows = parse_tx_rows(
+                [
+                    {
+                        "Name": "BR-9999991",
+                        "Business_Name__c": "@AtRisk Vendor LLC",
+                        "Published_at_AG_website_Date__c": 1798588800000,
+                        "Number_of_Texans_affected_by_the_breach__c": 1200,
+                        "Types_of_Personal_Information_Involved__c": "-SSN",
+                    }
+                ],
+                min_year=2024,
+            )
+            upsert_filings(conn, or_rows + tx_rows)
+            conn.close()
+
+            res = build_site(db_path, TEMPLATES_DIR, out_dir, base_url="https://harbour-tools.github.io/breach-ledger")
+            self.assertGreater(res["filings_csv_bytes"], 0)
+
+            from build_site import _csv_safe
+
+            self.assertEqual(_csv_safe("  +Formula"), "'  +Formula")
+            self.assertEqual(_csv_safe("\t=cmd"), "'\t=cmd")
+            self.assertEqual(_csv_safe("Normal Corp"), "Normal Corp")
+
+            csv_path = os.path.join(out_dir, "api", "v1", "filings.csv")
+            self.assertTrue(os.path.isfile(csv_path))
+            with open(csv_path, encoding="utf-8", newline="") as fp:
+                rows = list(csv.DictReader(fp))
+            self.assertEqual(len(rows), 3)
+
+            org_names = [r["org_name"] for r in rows]
+            self.assertTrue(any(n.startswith("'=HYPERLINK") for n in org_names))
+            self.assertTrue(any(n.startswith("'+Formula") for n in org_names))
+            self.assertTrue(any(n.startswith("'@AtRisk") for n in org_names))
+
+            tx_row = [r for r in rows if r["source"] == "TX_AG"][0]
+            self.assertEqual(tx_row["discovery_to_report_days"], "")
+            self.assertEqual(tx_row["pii_types"], "'-SSN")
+            self.assertTrue(tx_row["source_url"].startswith("https://"))
+
+            or_row = [r for r in rows if r["source"] == "OR_AG" and "HYPERLINK" in r["org_name"]][0]
+            self.assertEqual(or_row["dwell_days"], "9")
+            self.assertEqual(or_row["discovery_to_report_days"], "41")
+
+            with open(os.path.join(out_dir, "index.html"), encoding="utf-8") as fp:
+                idx_html = fp.read()
+            self.assertIn('<link rel="canonical" href="https://harbour-tools.github.io/breach-ledger/" />', idx_html)
+            self.assertIn("./api/v1/filings.csv", idx_html)
+            m = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', idx_html, re.S)
+            self.assertIsNotNone(m)
+            ld = json.loads(m.group(1))
+            self.assertEqual(ld["@type"], "Dataset")
+            self.assertEqual(ld["license"], "https://opensource.org/licenses/MIT")
+            dist_urls = [d["contentUrl"] for d in ld["distribution"]]
+            self.assertIn("https://harbour-tools.github.io/breach-ledger/api/v1/filings.csv", dist_urls)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,6 +11,7 @@ Daily normalized index, local bulk vendor screener, and webhook alert engine uni
 - **U.S. HHS Office for Civil Rights** (`HHS_OCR` — HIPAA Breach Portal filings ingested from the active-cases export affecting 500+ individuals, including Business Associate flags; resolved HHS archive cases are not imported)
 
 - **Search & Local Bulk Vendor Screener:** https://harbour-tools.github.io/breach-ledger/
+- **Full Dataset CSV (daily snapshot):** https://harbour-tools.github.io/breach-ledger/api/v1/filings.csv
 - **Disclosure Benchmarks:** https://harbour-tools.github.io/breach-ledger/insights.html ([JSON](https://harbour-tools.github.io/breach-ledger/api/v1/benchmarks.json))
 - **Filings by Month:** https://harbour-tools.github.io/breach-ledger/months/index.html
 - **RSS Feed:** https://harbour-tools.github.io/breach-ledger/feed.xml
@@ -63,6 +64,32 @@ See [`examples/github-actions-vendor-watch.yml`](examples/github-actions-vendor-
 ### 4. Hosted alerts (not available yet)
 
 We are deciding whether to build a hosted version that checks a vendor list every day. The planned price is $49 a month for up to 100 vendors. If you would use it, [answer four short questions](https://github.com/harbour-tools/breach-ledger/issues/new?template=hosted-alerts.yml). Issues are public, so please leave out vendor names.
+
+## Data Dictionary & Coverage Notes (`api/v1/filings.csv`)
+
+The full active database is published daily at [`api/v1/filings.csv`](https://harbour-tools.github.io/breach-ledger/api/v1/filings.csv) (UTF-8, formula-escaped cells starting with `=`, `+`, `-`, `@`, tab, or CR):
+
+| Column | Description |
+| --- | --- |
+| `filing_id` | Stable 16-character SHA-256 deterministic record ID. |
+| `source`, `source_label` | Portal code (`CA_AG`, `TX_AG`, `WA_AG`, `OR_AG`, `DE_AG`, `SEC_8K_105`, `HHS_OCR`) and human-readable agency name. |
+| `source_record_id` | Native agency record ID where published, or stable SHA-256 content hash for portals without native IDs. |
+| `org_name` | Verbatim organization name as published by the agency. |
+| `entity_key` | Conservative normalized key (strips legal suffixes and SEC tickers/CIK parentheticals only; no fuzzy merging). |
+| `reported_date` | ISO `YYYY-MM-DD` filing/publication date from the agency portal. |
+| `breach_start_date`, `breach_end_date`, `discovered_date` | ISO `YYYY-MM-DD` dates when disclosed by the portal; blank otherwise. |
+| `dwell_days` | Calendar days from `breach_start_date` to `discovered_date` (when both are present and non-negative). |
+| `discovery_to_report_days` | Calendar days from `discovered_date` to `reported_date` (blank for `TX_AG`, whose portal exposes website publication date rather than company notice date). |
+| `affected_total`, `affected_jurisdiction` | Exact integer headcounts disclosed by the agency. State-only counts are kept in `affected_jurisdiction` rather than inferred as nationwide totals. |
+| `breach_cause`, `pii_types` | Verbatim cause / data-type text where disclosed by the agency (HHS OCR includes Covered Entity Type and Business Associate indicator). |
+| `source_url`, `notice_url` | Official HTTPS government portal URL and notice/filing link (restricted to official agency hosts). |
+| `entity_page_url` | Link to the BreachLedger summary page for organizations with 2+ jurisdictions or >=50,000 reported affected individuals. |
+
+**Known coverage limits:**
+- **Filing-level, not incident-deduplicated:** A single multi-state breach filed with CA, TX, WA, and HHS OCR appears as four separate agency rows sharing the same `entity_key` when legal names match conservatively.
+- **Texas AG (`TX_AG`):** Covers the portal's active published rolling window (starting Sep 2025); `reported_date` is the AG website publication date, not the company's initial notice date.
+- **HHS OCR (`HHS_OCR`):** Ingests the public active-cases export (breaches affecting 500+ individuals under investigation); resolved archive cases are not imported.
+- **Other US states:** States whose portals are offline, PDF-only, or block automated access (e.g., ME, MA, MT, NH, VT) are not included.
 
 ## Attribution, Corrections & License
 

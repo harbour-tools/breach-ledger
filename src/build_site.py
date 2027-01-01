@@ -1,6 +1,7 @@
 """Build the static BreachLedger web app, per-entity SEO pages, JSON API snapshots, and RSS 2.0 feed."""
 from __future__ import annotations
 
+import csv
 import html
 import json
 import os
@@ -21,6 +22,156 @@ PUBLIC_INDEX_LIMIT = 1000
 # An organization gets its own page if it filed with 2+ agencies or reported at least this many people affected.
 ENTITY_PAGE_MIN_TOTAL = 50_000
 ENTITY_PAGE_LIMIT = 2000
+
+FILINGS_CSV_COLUMNS = [
+    "filing_id",
+    "source",
+    "source_label",
+    "source_record_id",
+    "org_name",
+    "entity_key",
+    "reported_date",
+    "breach_start_date",
+    "breach_end_date",
+    "discovered_date",
+    "dwell_days",
+    "discovery_to_report_days",
+    "affected_total",
+    "affected_jurisdiction",
+    "breach_cause",
+    "pii_types",
+    "source_url",
+    "notice_url",
+    "entity_page_url",
+]
+
+
+def _csv_safe(val: object) -> str:
+    """Guard spreadsheet formulas by prefixing cells starting with =, +, -, @, tab, or CR."""
+    s = "" if val is None else str(val)
+    if s and (s[0] in ("=", "+", "-", "@", "\t", "\r") or s.lstrip()[:1] in ("=", "+", "-", "@")):
+        return "'" + s
+    return s
+
+
+def build_dataset_jsonld(filings: list[dict], stats: dict, base_url: str = SITE_BASE_URL) -> dict:
+    dates = [r["reported_date"][:10] for r in filings if r.get("reported_date") and len(r["reported_date"]) >= 10]
+    temporal = f"{min(dates)}/{max(dates)}" if dates else "2024-01-01/.."
+    base = base_url.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "BreachLedger — US Statutory Data Breach Filings Index",
+        "description": (
+            f"Daily normalized index of {len(filings):,} active public US statutory data breach filings "
+            "from 7 official federal and state portals: California, Texas, Washington, Oregon, and Delaware "
+            "Attorneys General, SEC EDGAR Form 8-K Item 1.05, and HHS OCR HIPAA active-cases (500+ individuals). "
+            "Organization names, dates, affected counts, and official source URLs are preserved verbatim. "
+            "Known coverage limits: TX AG reflects the portal's active window starting Sep 2025 and publishes "
+            "website publication dates rather than company notice dates (omitted from lag calculations); "
+            "HHS OCR includes active-export cases only (archived resolved cases are excluded); "
+            "CA, WA, OR, DE, and SEC cover filings from 2024 onward."
+        ),
+        "url": f"{base}/",
+        "sameAs": "https://github.com/harbour-tools/breach-ledger",
+        "license": "https://opensource.org/licenses/MIT",
+        "isAccessibleForFree": True,
+        "creator": {
+            "@type": "Organization",
+            "name": "Harbour Tools",
+            "url": "https://github.com/harbour-tools",
+        },
+        "keywords": [
+            "data breach",
+            "US state attorney general",
+            "SEC Form 8-K Item 1.05",
+            "HHS OCR HIPAA",
+            "statutory breach filings",
+            "third-party risk management",
+            "cybersecurity",
+        ],
+        "spatialCoverage": "United States",
+        "temporalCoverage": temporal,
+        "dateModified": stats.get("generated_utc") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "variableMeasured": [
+            "organization_name",
+            "jurisdiction",
+            "reported_date",
+            "breach_start_date",
+            "discovered_date",
+            "affected_individuals",
+            "breach_cause",
+            "pii_types",
+            "official_source_url",
+        ],
+        "distribution": [
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "text/csv",
+                "contentUrl": f"{base}/api/v1/filings.csv",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{base}/api/v1/entity_index.json",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{base}/api/v1/latest.json",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
+                "contentUrl": f"{base}/api/v1/benchmarks.json",
+            },
+            {
+                "@type": "DataDownload",
+                "encodingFormat": "application/rss+xml",
+                "contentUrl": f"{base}/feed.xml",
+            },
+        ],
+    }
+
+
+def write_filings_csv(
+    filings: list[dict],
+    entity_page_set: set[str],
+    out_path: str,
+    base_url: str = SITE_BASE_URL,
+) -> int:
+    base = base_url.rstrip("/")
+    with open(out_path, "w", encoding="utf-8", newline="") as fp:
+        writer = csv.writer(fp)
+        writer.writerow(FILINGS_CSV_COLUMNS)
+        for row in filings:
+            ek = _safe_slug(row.get("entity_key", ""))
+            entity_url = f"{base}/entity/{ek}.html" if ek in entity_page_set else ""
+            dwell = compute_day_delta(row.get("breach_start_date", ""), row.get("discovered_date", ""))
+            lag = _portal_lag_days(row)
+            values = [
+                row.get("filing_id", ""),
+                row.get("source", ""),
+                row.get("source_label", ""),
+                row.get("source_record_id", ""),
+                row.get("org_name", ""),
+                row.get("entity_key", ""),
+                row.get("reported_date", ""),
+                row.get("breach_start_date", ""),
+                row.get("breach_end_date", ""),
+                row.get("discovered_date", ""),
+                "" if dwell is None else dwell,
+                "" if lag is None else lag,
+                "" if row.get("affected_total") is None else row.get("affected_total"),
+                "" if row.get("affected_jurisdiction") is None else row.get("affected_jurisdiction"),
+                row.get("breach_cause", ""),
+                row.get("pii_types", ""),
+                row.get("source_url", ""),
+                row.get("notice_url", ""),
+                entity_url,
+            ]
+            writer.writerow([_csv_safe(v) for v in values])
+    return len(filings)
 
 
 def _rfc822(iso_date: str) -> str:
@@ -550,8 +701,22 @@ def build_site(
         shutil.rmtree(entity_dir)
     os.makedirs(entity_dir, exist_ok=True)
 
-    for fname in ("index.html", "styles.css", "app.js"):
+    for fname in ("styles.css", "app.js"):
         shutil.copyfile(os.path.join(templates_dir, fname), os.path.join(out_dir, fname))
+
+    dataset_ld = build_dataset_jsonld(filings, stats, base_url=base_url)
+    dataset_ld_str = json.dumps(dataset_ld, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    index_tpl_path = os.path.join(templates_dir, "index.html")
+    with open(index_tpl_path, encoding="utf-8") as f:
+        index_html = f.read()
+    canonical_tag = f'<link rel="canonical" href="{html.escape(base_url.rstrip("/"))}/" />'
+    ld_tag = f'<script type="application/ld+json">\n{dataset_ld_str}\n  </script>'
+    if "<!-- DATASET_METADATA -->" in index_html:
+        index_html = index_html.replace("<!-- DATASET_METADATA -->", f"{canonical_tag}\n  {ld_tag}", 1)
+    else:
+        index_html = index_html.replace("</head>", f"  {canonical_tag}\n  {ld_tag}\n</head>", 1)
+    with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(index_html)
 
     config = {
         "base_url": base_url,
@@ -704,6 +869,10 @@ def build_site(
     with open(os.path.join(api_dir, "entity_index.json"), "w", encoding="utf-8") as f:
         json.dump(entity_index_payload, f, separators=(",", ":"))
 
+    # Export full active database as a stable formula-safe CSV snapshot
+    filings_csv_path = os.path.join(api_dir, "filings.csv")
+    write_filings_csv(filings, entity_page_set, filings_csv_path, base_url=base_url)
+
     # Public browser index capped to recent PUBLIC_INDEX_LIMIT filings (fast + leaves full historical archive for Pro)
     public_slice = filings[:PUBLIC_INDEX_LIMIT]
     index_payload = {
@@ -759,5 +928,6 @@ def build_site(
         "screener_entities": len(screener_rows),
         "index_bytes": os.path.getsize(os.path.join(api_dir, "index.json")),
         "entity_index_bytes": os.path.getsize(os.path.join(api_dir, "entity_index.json")),
+        "filings_csv_bytes": os.path.getsize(filings_csv_path),
         "rss_bytes": os.path.getsize(os.path.join(out_dir, "feed.xml")),
     }
