@@ -13,11 +13,14 @@ from email.utils import format_datetime
 from xml.sax.saxutils import escape
 
 from models import compute_day_delta
+from monthly import ALERT_REQUEST_URL, display_name, eligible_months, render_month_page, render_months_index
 from store import compute_stats, connect_db, query_active_filings
 
 SITE_BASE_URL = "https://harbour-tools.github.io/breach-ledger"
 PUBLIC_INDEX_LIMIT = 1000
-ENTITY_PAGE_LIMIT = 600
+# An organization gets its own page if it filed with 2+ agencies or reported at least this many people affected.
+ENTITY_PAGE_MIN_TOTAL = 50_000
+ENTITY_PAGE_LIMIT = 2000
 
 
 def _rfc822(iso_date: str) -> str:
@@ -462,9 +465,10 @@ def render_insights_page(bm: dict, base_url: str) -> str:
 
 def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
     primary_name = rows[0]["org_name"]
-    esc_name = html.escape(primary_name)
+    esc_name = html.escape(display_name(primary_name))
     sources = sorted({r["source_label"] for r in rows})
     esc_sources = html.escape(", ".join(sources))
+    title_sources = esc_sources if len(sources) <= 3 else f"{len(sources)} US agencies"
     latest_date = max(r["reported_date"] for r in rows)
     rows_html = []
     for r in rows:
@@ -497,8 +501,8 @@ def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
         "<!doctype html>\n<html lang=\"en\">\n<head>\n"
         "  <meta charset=\"utf-8\" />\n"
         "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n"
-        f"  <title>{esc_name} — Public US Data Breach Filings | BreachLedger</title>\n"
-        f"  <meta name=\"description\" content=\"Verbatim public US statutory data breach filings mentioning {esc_name} across {esc_sources}. Latest reported date: {html.escape(latest_date)}.\" />\n"
+        f"  <title>{esc_name} Data Breach Filings ({title_sources}) | BreachLedger</title>\n"
+        f"  <meta name=\"description\" content=\"{len(rows)} official US data breach filing(s) naming {esc_name}: {esc_sources}. Reported dates, affected counts and links to the agency records. Latest: {html.escape(latest_date)}.\" />\n"
         f"  <link rel=\"canonical\" href=\"{html.escape(base_url)}/entity/{_safe_slug(entity_key)}.html\" />\n"
         "  <link rel=\"stylesheet\" href=\"../styles.css\" />\n"
         "</head>\n<body>\n"
@@ -519,6 +523,7 @@ def render_entity_page(entity_key: str, rows: list[dict], base_url: str) -> str:
         "    <section class=\"methodology\" style=\"margin-top:20px;\">\n"
         "      <h3>Attribution &amp; Corrections</h3>\n"
         "      <p>Records on this page are reproduced verbatim from official public government portals and grouped only by strict legal-suffix normalization. If an official agency filing has been amended or withdrawn, open a <a href=\"https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request\" target=\"_blank\" rel=\"noopener noreferrer\">correction request</a> with the official agency URL.</p>\n"
+        f"      <p>Need to know when a vendor appears in a new filing? <a href=\"{ALERT_REQUEST_URL}\" target=\"_blank\" rel=\"noopener noreferrer\">Ask for hosted alerts</a> or browse <a href=\"../months/index.html\">filings by month</a>.</p>\n"
         "    </section>\n"
         "  </main>\n</body>\n</html>\n"
     )
@@ -578,8 +583,14 @@ def build_site(
         ek = _safe_slug(row["entity_key"])
         if ek and ek != "unknown":
             by_entity[ek].append(row)
+    page_worthy = {
+        ek: rows
+        for ek, rows in by_entity.items()
+        if len({r["source"] for r in rows}) > 1
+        or max((r["affected_total"] or 0) for r in rows) >= ENTITY_PAGE_MIN_TOTAL
+    }
     ranked_entities = sorted(
-        by_entity.items(),
+        page_worthy.items(),
         key=lambda kv: (len({r["source"] for r in kv[1]}), max(r["reported_date"] for r in kv[1]), len(kv[1])),
         reverse=True,
     )[:ENTITY_PAGE_LIMIT]
@@ -610,7 +621,7 @@ def build_site(
         "  <meta charset=\"utf-8\" />\n"
         "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n"
         "  <title>Organization Directory — BreachLedger</title>\n"
-        f"  <meta name=\"description\" content=\"Directory of {len(entity_slugs)} organizations with multi-jurisdiction or recent US statutory data breach filings.\" />\n"
+        f"  <meta name=\"description\" content=\"Directory of {len(entity_slugs)} organizations with multi-jurisdiction or large US statutory data breach filings.\" />\n"
         f"  <link rel=\"canonical\" href=\"{html.escape(base_url)}/entities.html\" />\n"
         "  <link rel=\"stylesheet\" href=\"./styles.css\" />\n"
         "</head>\n<body>\n"
@@ -639,6 +650,25 @@ def build_site(
         json.dump(benchmarks, f, indent=2)
     with open(os.path.join(out_dir, "insights.html"), "w", encoding="utf-8") as f:
         f.write(render_insights_page(benchmarks, base_url))
+
+    # Monthly roundup pages
+    months_dir = os.path.join(out_dir, "months")
+    if os.path.exists(months_dir):
+        shutil.rmtree(months_dir)
+    os.makedirs(months_dir)
+    months = eligible_months(filings)
+    source_labels = {r["source"]: r["source_label"] for r in filings}
+    ordered = list(months)  # newest first
+    for i, month in enumerate(ordered):
+        prev_next = (ordered[i + 1] if i + 1 < len(ordered) else None, ordered[i - 1] if i else None)
+        with open(os.path.join(months_dir, f"{month}.html"), "w", encoding="utf-8") as f:
+            f.write(
+                render_month_page(
+                    month, months[month], source_labels, entity_page_set, _safe_slug, base_url, stats["generated_utc"], prev_next
+                )
+            )
+    with open(os.path.join(months_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(render_months_index(months, _safe_slug, base_url))
 
     screener_rows = []
     for ek, rows in sorted(
@@ -702,6 +732,11 @@ def build_site(
         f"  <url><loc>{escape(base_url)}/entities.html</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
         f"  <url><loc>{escape(base_url)}/feed.xml</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>",
     ]
+    url_nodes.append(f"  <url><loc>{escape(base_url)}/months/index.html</loc><lastmod>{today}</lastmod><changefreq>daily</changefreq></url>")
+    for month, rows in months.items():
+        url_nodes.append(
+            f"  <url><loc>{escape(base_url)}/months/{month}.html</loc><lastmod>{escape(max(r['reported_date'] for r in rows))}</lastmod><changefreq>weekly</changefreq></url>"
+        )
     for loc, lastmod in entity_urls:
         url_nodes.append(
             f"  <url><loc>{escape(loc)}</loc><lastmod>{escape(lastmod)}</lastmod><changefreq>weekly</changefreq></url>"
@@ -720,6 +755,7 @@ def build_site(
         "total_filings": len(filings),
         "public_index_count": len(public_slice),
         "entity_pages": len(entity_urls),
+        "month_pages": len(months),
         "screener_entities": len(screener_rows),
         "index_bytes": os.path.getsize(os.path.join(api_dir, "index.json")),
         "entity_index_bytes": os.path.getsize(os.path.join(api_dir, "entity_index.json")),

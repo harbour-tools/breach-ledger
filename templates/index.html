@@ -24,6 +24,7 @@
       <nav class="header-links" aria-label="Primary">
         <a href="./insights.html" class="btn btn-ghost">Benchmarks</a>
         <a href="./entities.html" class="btn btn-ghost">Organization Directory</a>
+        <a href="./months/index.html" class="btn btn-ghost">By Month</a>
         <a href="./feed.xml" class="btn btn-ghost">RSS Feed</a>
         <a href="./api/v1/latest.json" class="btn btn-ghost">JSON Preview</a>
         <a href="https://github.com/harbour-tools/breach-ledger" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Open Source CLI</a>
@@ -207,13 +208,21 @@
       </div>
     </section>
 
+    <section id="alert-interest" class="methodology" aria-label="Hosted vendor alerts">
+      <h3>Want alerts for your vendors?</h3>
+      <p>
+        We are deciding whether to build a hosted service that checks your vendor list every day and tells you when a name appears in a new filing. It is not available yet. The planned price is $49 a month for up to 100 vendors. If you would use it, <a href="https://github.com/harbour-tools/breach-ledger/issues/new?template=hosted-alerts.yml" target="_blank" rel="noopener noreferrer">answer four short questions on GitHub</a>. Issues there are public, so please leave out vendor names.
+      </p>
+      <p>To run alerts yourself today, use the <a href="https://github.com/harbour-tools/breach-ledger" target="_blank" rel="noopener noreferrer">open-source CLI</a>.</p>
+    </section>
+
     <section class="methodology" aria-label="Methodology and legal notice">
       <h3>Coverage, Attribution &amp; Corrections</h3>
       <p>
         BreachLedger indexes publicly accessible statutory breach notifications published by the California Office of the Attorney General (2024+), Texas Office of the Attorney General (active published portal window starting Sep 2025), Washington Office of the Attorney General via <code>data.wa.gov</code> (2024+), Oregon Department of Justice (2024+), Delaware Department of Justice via <code>data.delaware.gov</code> (2024+), U.S. Securities and Exchange Commission EDGAR Form 8-K Item 1.05 filings (2024+), and U.S. HHS Office for Civil Rights HIPAA Breach Portal (filings ingested from the active-cases export affecting 500+ individuals, including Business Associate flags; resolved HHS archive cases are not imported, though previously ingested HHS records remain in this index after HHS archives them).
       </p>
       <p>
-        Organization names, dates, and affected-individual counts are reproduced verbatim from the originating public government record. Where an agency discloses only state-resident impact and not total impact, total affected is left blank rather than inferred. Filings removed from an official portal during a subsequent full refresh are automatically marked withdrawn and omitted from the active index. Cross-jurisdiction grouping uses strict legal-suffix normalization only (never probabilistic matching). Matches in the local vendor screener are signals for human review against the official portal record, not automated breach determinations. BreachLedger is an informational index, not legal advice. If an official agency record has been amended or withdrawn, <a id="correction-link" href="https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request" target="_blank" rel="noopener noreferrer">submit a correction request</a> with the official agency URL. Need an additional portal, GRC integration, or hosted watchlist? <a href="https://github.com/harbour-tools/breach-ledger/issues/new?title=Feature+or+Portal+Request" target="_blank" rel="noopener noreferrer">Open a request on GitHub</a>.
+        Organization names, dates, and affected-individual counts are reproduced verbatim from the originating public government record. Where an agency discloses only state-resident impact and not total impact, total affected is left blank rather than inferred. Filings removed from an official portal during a subsequent full refresh are automatically marked withdrawn and omitted from the active index. Cross-jurisdiction grouping uses strict legal-suffix normalization only (never probabilistic matching). Matches in the local vendor screener are signals for human review against the official portal record, not automated breach determinations. BreachLedger is an informational index, not legal advice. If an official agency record has been amended or withdrawn, <a id="correction-link" href="https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request" target="_blank" rel="noopener noreferrer">submit a correction request</a> with the official agency URL. Need an additional portal or GRC integration? <a href="https://github.com/harbour-tools/breach-ledger/issues/new?title=Feature+or+Portal+Request" target="_blank" rel="noopener noreferrer">Open a request on GitHub</a>.
       </p>
     </section>
   </main>

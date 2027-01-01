@@ -12,6 +12,7 @@ Daily normalized index, local bulk vendor screener, and webhook alert engine uni
 
 - **Search & Local Bulk Vendor Screener:** https://harbour-tools.github.io/breach-ledger/
 - **Disclosure Benchmarks:** https://harbour-tools.github.io/breach-ledger/insights.html ([JSON](https://harbour-tools.github.io/breach-ledger/api/v1/benchmarks.json))
+- **Filings by Month:** https://harbour-tools.github.io/breach-ledger/months/index.html
 - **RSS Feed:** https://harbour-tools.github.io/breach-ledger/feed.xml
 
 ## Key Capabilities
@@ -58,6 +59,10 @@ python3 src/cli.py alert --watchlist-file breachledger_watchlist.json --dry-run
 ### 3. Scheduled GitHub Actions Watchlist (Private Repos Only)
 
 See [`examples/github-actions-vendor-watch.yml`](examples/github-actions-vendor-watch.yml) for a scheduled workflow template. **Use only in a private repository** so vendor inventories and run logs are never exposed publicly.
+
+### 4. Hosted alerts (not available yet)
+
+We are deciding whether to build a hosted version that checks a vendor list every day. The planned price is $49 a month for up to 100 vendors. If you would use it, [answer four short questions](https://github.com/harbour-tools/breach-ledger/issues/new?template=hosted-alerts.yml). Issues are public, so please leave out vendor names.
 
 ## Attribution, Corrections & License
 

@@ -107,7 +107,7 @@ def cmd_build(args: argparse.Namespace) -> int:
     )
     print(
         f"Built site -> {res['out_dir']} | active_db={res['total_filings']} "
-        f"public_index={res['public_index_count']} entity_pages={res['entity_pages']} "
+        f"public_index={res['public_index_count']} entity_pages={res['entity_pages']} month_pages={res['month_pages']} "
         f"index={res['index_bytes']/1024:.1f}KB rss={res['rss_bytes']/1024:.1f}KB"
     )
     return 0

@@ -347,7 +347,9 @@ class TestStableIdsAndParsers(unittest.TestCase):
             site_dir = os.path.join(td, "site")
             res = build_site(db_path, TEMPLATES_DIR, site_dir)
             self.assertEqual(res["total_filings"], 6)
-            self.assertGreaterEqual(res["entity_pages"], 4)
+            # Only Vagaro filed with 2+ agencies and no fixture reports 50,000+ total affected
+            self.assertEqual(res["entity_pages"], 1)
+            self.assertFalse(os.path.exists(os.path.join(site_dir, "entity", "oncehub.html")))
             self.assertTrue(os.path.isfile(os.path.join(site_dir, "entity", "vagaro.html")))
             # Validate RSS & Sitemap XML
             rss_tree = ET.parse(os.path.join(site_dir, "feed.xml"))

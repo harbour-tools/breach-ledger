@@ -81,6 +81,7 @@
     const navPro = document.getElementById("nav-pro-cta");
     const ctaPro = document.getElementById("cta-pro");
     const corr = document.getElementById("correction-link");
+    const interest = document.getElementById("alert-interest");
 
     // Reveal paid Pro checkout ONLY when a verified https MoR checkout URL is configured
     const proHref = safeHttps(cfg.checkout_pro_url);
@@ -88,6 +89,7 @@
       ctaPro.href = proHref;
       proSection.hidden = false;
       navPro.hidden = false;
+      if (interest) interest.hidden = true;
     } else {
       proSection.hidden = true;
       navPro.hidden = true;
