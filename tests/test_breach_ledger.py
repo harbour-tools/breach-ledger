@@ -572,6 +572,107 @@ class TestStableIdsAndParsers(unittest.TestCase):
             dist_urls = [d["contentUrl"] for d in ld["distribution"]]
             self.assertIn("https://harbour-tools.github.io/breach-ledger/api/v1/filings.csv", dist_urls)
 
+    def test_alias_extraction_collisions_alerts_cli_and_js_parity(self):
+        import shutil
+        import subprocess
+        from models import extract_alias_keys
+
+        # 1) Core alias extraction cases & edge cases (keep entity_key unchanged!)
+        samples = [
+            ("2428392, Inc. dba FYE", "2428392", ["fye"]),
+            ("Deposition Solutions, LLC (d/b/a Lexitas)", "depositionsolutionsllc", ["lexitas"]),
+            ("Lasership Inc. dba OnTrac Final Mile (“OnTrac”)", "lasership", ["ontrac", "ontracfinalmile"]),
+            ("Sarasota US Topco, Inc. d/b/a Sarku Japan (“Sarku”)", "sarasotaustopco", ["sarku", "sarkujapan"]),
+            ("SPay Inc dba Stack Sports", "spay", ["stacksports"]),
+            ("FGS, Inc. d.b.a. Good Shepherd Communities", "fgsincdbagoodshepherdcommunities", ["fgs", "goodshepherdcommunities"]),
+            ("Self Insured Services Company, LLC doing business as Benefit Coordinators Corporation", "selfinsuredservicescompanyllcdoingbusinessasbenefitcoordinators", ["selfinsuredservices", "benefitcoordinators"]),
+            ("Sage Home Loans Corporation f/k/a Lenox Financial Mortgage Corporation d/b/a Weslend Financial (“Lenox”)", "sagehomeloanscorporationfkalenoxfinancialmortgage", ["sagehomeloans", "lenoxfinancialmortgage", "lenox", "weslendfinancial"]),
+            ("Congregate Care Outreach Management LLC DBA", "congregatecareoutreachmanagement", []),
+            ("Classic Residence Management Limited Partnership d/b/a Vi Senior Living (“Vi”)", "classicresidencemanagementlimitedpartnership", ["viseniorliving"]),
+        ]
+        for org_name, expected_ek, expected_aliases in samples:
+            ek = conservative_entity_key(org_name)
+            self.assertEqual(ek, expected_ek, f"entity_key must remain unchanged for {org_name}")
+            got = extract_alias_keys(org_name, ek)
+            for want in expected_aliases:
+                self.assertIn(want, got, f"missing alias {want} in {got} for {org_name}")
+            self.assertNotIn("unknown", got)
+            if not expected_aliases:
+                self.assertEqual(got, [], f"expected no aliases for {org_name}, got {got}")
+
+        # 2) CLI screen & alerts.py matching on DBA names + key collision (National Public Data / Gain Servicing)
+        with tempfile.TemporaryDirectory() as td:
+            db_path = os.path.join(td, "alias.sqlite")
+            conn = connect_db(db_path)
+            csv_body = (
+                'Organization Name,"Date(s) of Breach  (if known)",Reported Date\n'
+                '"2428392, Inc. dba FYE",11/01/2026,12/21/2026\n'
+                '"Deposition Solutions, LLC (d/b/a Lexitas)",11/01/2026,12/21/2026\n'
+                '"LaserShip, Inc. dba OnTrac Final Mile",11/01/2026,12/21/2026\n'
+                '"Sarasota US Topco, Inc. d/b/a Sarku Japan (“Sarku”)",11/01/2026,12/21/2026\n'
+                '"SPay Inc dba Stack Sports",11/01/2026,12/21/2026\n'
+                '"National Public Data",11/01/2026,12/21/2026\n'
+                '"Jerico Pictures, Inc. dba National Public Data",11/01/2026,12/21/2026\n'
+                '"Congregate Care Outreach Management LLC DBA",11/01/2026,12/21/2026\n'
+            )
+            upsert_filings(conn, parse_ca_csv(csv_body, min_year=2024))
+
+            # Alerts must match Lexitas LLC, FYE, OnTrac Final Mile LLC, Sarku Japan Inc., Stack Sports LLC, and BOTH National Public Data entities
+            wl_hits = match_watchlist(
+                conn,
+                vendors=["FYE", "Lexitas LLC", "OnTrac Final Mile LLC", "Sarku Japan, Inc.", "Stack Sports LLC", "National Public Data"],
+                since_first_seen_utc="2020-01-01T00:00:00Z",
+            )
+            hit_eks = {h["entity_key"] for h in wl_hits}
+            for ek in ("2428392", "depositionsolutionsllc", "lasership", "sarasotaustopco", "spay", "nationalpublicdata", "jericopictures"):
+                self.assertIn(ek, hit_eks, f"alerts.py missed {ek}")
+            self.assertNotIn("congregatecareoutreachmanagement", hit_eks)
+            conn.close()
+
+            # CLI screen must match all 5 + return BOTH Exact and Alias – review on collision without overwriting
+            cli_py = os.path.join(SRC_DIR, "cli.py")
+            out = subprocess.check_output(
+                [
+                    sys.executable, cli_py, "--db", db_path, "screen",
+                    "--vendors", "FYE,Lexitas LLC,OnTrac Final Mile LLC,Sarku Japan Inc.,Stack Sports LLC,National Public Data",
+                    "--format", "json",
+                ],
+                text=True,
+            )
+            payload = json.loads(out)
+            self.assertEqual(payload["vendors_matched"], 6)
+            by_vendor: dict[str, list[dict]] = {}
+            for m in payload["matches"]:
+                by_vendor.setdefault(m["vendor_input"], []).append(m)
+            for v in ("FYE", "Lexitas LLC", "OnTrac Final Mile LLC", "Sarku Japan Inc.", "Stack Sports LLC"):
+                self.assertTrue(
+                    any(m["match_type"] == "Alias – review" for m in by_vendor.get(v, [])),
+                    f"CLI missed Alias – review for {v}: {by_vendor.get(v)}",
+                )
+            npd = by_vendor.get("National Public Data", [])
+            self.assertIn(("Exact", "nationalpublicdata"), [(m["match_type"], m["entity_key"]) for m in npd])
+            self.assertIn(("Alias – review", "jericopictures"), [(m["match_type"], m["entity_key"]) for m in npd])
+
+        # 3) Python / JS extractAliasKeys parity test via node (if available)
+        if shutil.which("node"):
+            app_js_path = os.path.join(TEMPLATES_DIR, "app.js")
+            with open(app_js_path, encoding="utf-8") as fp:
+                js_src = fp.read()
+            start = js_src.index("const ALIAS_SPLIT_RE =")
+            end = js_src.index("function normalizeEntityKey(raw)")
+            snippet = js_src[start:end]
+            cases = [[name, ek] for name, ek, _ in samples]
+            harness = (
+                snippet
+                + "\nconst cases = "
+                + json.dumps(cases)
+                + ";\nconsole.log(JSON.stringify(cases.map(([n, ek]) => extractAliasKeys(n, ek))));\n"
+            )
+            js_out = subprocess.check_output(["node", "-e", harness], text=True)
+            js_results = json.loads(js_out)
+            py_results = [extract_alias_keys(name, ek) for name, ek, _ in samples]
+            self.assertEqual(js_results, py_results, "JS and Python extractAliasKeys diverged")
+
 
 if __name__ == "__main__":
     unittest.main()

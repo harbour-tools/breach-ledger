@@ -21,7 +21,7 @@ if SRC_DIR not in sys.path:
 
 from alerts import deliver_watchlist_alerts
 from build_site import SITE_BASE_URL, build_site
-from models import conservative_entity_key
+from models import conservative_entity_key, extract_alias_keys
 from sources import CONNECTORS
 from store import compute_stats, connect_db, log_ingest_run, query_active_filings, upsert_filings, validate_schema
 
@@ -281,7 +281,10 @@ def _load_entity_rows_for_screen(args: argparse.Namespace) -> tuple[list[list], 
             )
             if v is not None and v > 0
         ]
-        rows.append([ek, grp[0]["org_name"], len(grp), srcs, max(r["reported_date"] for r in grp), max(affs) if affs else None, 0])
+        alias_set: set[str] = set()
+        for r in grp:
+            alias_set.update(extract_alias_keys(r["org_name"], ek))
+        rows.append([ek, grp[0]["org_name"], len(grp), srcs, max(r["reported_date"] for r in grp), max(affs) if affs else None, 0, sorted(alias_set)])
     if not rows:
         raise RuntimeError("Local database produced 0 normalized entities")
     return rows, "local-sqlite"
@@ -312,6 +315,11 @@ def cmd_screen(args: argparse.Namespace) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
     by_key = {e[0]: e for e in entities}
+    by_alias: dict[str, list[list]] = {}
+    for e in entities:
+        aliases = e[7] if len(e) > 7 and isinstance(e[7], list) else extract_alias_keys(str(e[1]), str(e[0]))
+        for a in aliases:
+            by_alias.setdefault(a, []).append(e)
 
     partial_cap = 5
     matches: list[dict] = []
@@ -337,6 +345,26 @@ def cmd_screen(args: argparse.Namespace) -> int:
                     "latest_reported_date": exact[4],
                     "max_disclosed_affected": exact[5],
                     "entity_page_url": f"{SITE_BASE_URL}/entity/{exact[0]}.html" if len(exact) > 6 and exact[6] else "",
+                }
+            )
+        for ent in by_alias.get(ek, []):
+            if ent[0] in seen_keys:
+                continue
+            if args.since and str(ent[4] or "") < args.since:
+                continue
+            matched_vendors.add(vendor)
+            seen_keys.add(ent[0])
+            matches.append(
+                {
+                    "vendor_input": vendor,
+                    "match_type": "Alias – review",
+                    "entity_key": ent[0],
+                    "official_org_name": ent[1],
+                    "filings_count": ent[2],
+                    "jurisdictions": ent[3],
+                    "latest_reported_date": ent[4],
+                    "max_disclosed_affected": ent[5],
+                    "entity_page_url": f"{SITE_BASE_URL}/entity/{ent[0]}.html" if len(ent) > 6 and ent[6] else "",
                 }
             )
         if len(ek) >= 4:

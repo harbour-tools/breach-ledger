@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
 
-from models import compute_day_delta
+from models import compute_day_delta, extract_alias_keys
 from monthly import ALERT_REQUEST_URL, display_name, eligible_months, render_month_page, render_months_index
 from store import compute_stats, connect_db, query_active_filings
 
@@ -850,6 +850,9 @@ def build_site(
         ]
         aff_clean = [v for v in aff_vals if v is not None and v > 0]
         max_aff = max(aff_clean) if aff_clean else None
+        alias_set: set[str] = set()
+        for r in rows:
+            alias_set.update(extract_alias_keys(r["org_name"], ek))
         screener_rows.append(
             [
                 ek,
@@ -859,13 +862,14 @@ def build_site(
                 max(r["reported_date"] for r in rows),
                 max_aff,
                 1 if ek in entity_page_set else 0,
+                sorted(alias_set),
             ]
         )
     entity_index_payload = {
         "generated_utc": stats["generated_utc"],
         "total_entities": len(screener_rows),
         "total_filings": len(filings),
-        "fields": ["ek", "org", "count", "sources", "latest", "max_affected", "has_page"],
+        "fields": ["ek", "org", "count", "sources", "latest", "max_affected", "has_page", "aliases"],
         "entities": screener_rows,
     }
     with open(os.path.join(api_dir, "entity_index.json"), "w", encoding="utf-8") as f:

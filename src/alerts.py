@@ -10,7 +10,7 @@ import urllib.request
 from datetime import datetime, timezone
 from typing import Iterable, List, Optional
 
-from models import clean_text, conservative_entity_key
+from models import clean_text, conservative_entity_key, extract_alias_keys
 
 
 def match_watchlist(
@@ -54,6 +54,9 @@ def match_watchlist(
         matched_by = []
         if r["entity_key"] in target_keys:
             matched_by.append(f"entity_key:{r['entity_key']}")
+        for alias_key in extract_alias_keys(r["org_name"], r["entity_key"]):
+            if alias_key in target_keys:
+                matched_by.append(f"alias:{alias_key}")
         for label, pat in word_patterns:
             if pat.search(r["org_name"]):
                 matched_by.append(f"name:{label}")

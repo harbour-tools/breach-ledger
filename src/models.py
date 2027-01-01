@@ -173,6 +173,148 @@ def conservative_entity_key(org_name: str) -> str:
     return key[:64] if key else "unknown"
 
 
+ALIAS_SPLIT_RE = re.compile(
+    r"(?:[\(\[\-–—]\s*)?(?:"
+    r"\bd\s*[/\.]\s*b\s*[/\.]\s*a\.?|\bdba\b|\bdoing\s+business\s+as\b|"
+    r"\ba\s*[/\.]\s*k\s*[/\.]\s*a\.?|\baka\b|\balso\s+known\s+as\b|"
+    r"\bf\s*[/\.]\s*k\s*[/\.]\s*a\.?|\bfka\b|\bformerly\s+known\s+as\b"
+    r")(?:\s*:)?(?=\s|$|[\)\],;])",
+    re.IGNORECASE,
+)
+QUOTED_PAREN_RE = re.compile(r'\s*\(\s*["\']([^"\']{1,60})["\']\s*\)\s*$')
+SHORT_PAREN_RE = re.compile(r"\s*\(\s*([A-Za-z0-9&\-]{3,16})\s*\)\s*$")
+ENTITY_TYPE_BOILERPLATE_RE = re.compile(
+    r",?\s+a\s+[a-z\s]{2,25}(?:corporation|limited\s+liability\s+company|llc|company|partnership)\s*$",
+    re.IGNORECASE,
+)
+GENERIC_ALIAS_STOPWORDS = frozenset(
+    {
+        "unknown",
+        "the",
+        "and",
+        "inc",
+        "llc",
+        "ltd",
+        "corp",
+        "dba",
+        "aka",
+        "fka",
+        "usa",
+        "group",
+        "services",
+        "holdings",
+        "partners",
+        "management",
+        "company",
+        "corporation",
+        "healthcare",
+        "medical",
+        "health",
+        "financial",
+        "solutions",
+        "systems",
+        "technologies",
+        "international",
+        "american",
+        "national",
+        "united",
+        "north",
+        "south",
+        "east",
+        "west",
+        "central",
+        "first",
+        "state",
+        "city",
+        "county",
+        "revised",
+        "update",
+        "updated",
+        "amended",
+        "supplemental",
+        "submission",
+    }
+)
+
+
+def _normalize_alias_clause(text: str) -> str:
+    s = (
+        text.replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+    s = re.sub(r"\(\s*CIK\s+\d+\s*\)", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"[/\\][A-Z]{2}[/\\]", " ", s)
+    s = re.sub(
+        r"\s*\(\s*(?:revised|updated?|amended|supplemental)(?:\s+\w+){0,3}\s*\)\s*$",
+        "",
+        s,
+        flags=re.IGNORECASE,
+    )
+    s = s.strip(" ,.-;:()[]\"'\t\n\r\u2013\u2014")
+    s = ENTITY_TYPE_BOILERPLATE_RE.sub("", s)
+    s = s.lower().strip(" ,.-;:()[]\"'\t\n\r\u2013\u2014")
+    prev = None
+    while prev != s:
+        prev = s
+        s = LEGAL_SUFFIX_RE.sub("", s).strip(" ,.-;:()[]\"'\t\n\r\u2013\u2014")
+    key = re.sub(r"[^a-z0-9]+", "", s)[:64]
+    if len(key) < 3 or key in GENERIC_ALIAS_STOPWORDS:
+        return ""
+    return key
+
+
+def extract_alias_keys(org_name: str, primary_key: str = "") -> list[str]:
+    """Extract conservative DBA/AKA/FKA and quoted-nickname alias keys without altering entity_key."""
+    s = (
+        clean_text(org_name, max_len=240)
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+    )
+    candidates: list[str] = []
+    mq = QUOTED_PAREN_RE.search(s)
+    if mq:
+        candidates.append(mq.group(1))
+        s_noq = s[: mq.start()].strip()
+        if not ALIAS_SPLIT_RE.search(s_noq):
+            candidates.append(s_noq)
+
+    parts = ALIAS_SPLIT_RE.split(s)
+    if len(parts) >= 2:
+        for idx, part in enumerate(parts):
+            p = part.strip(" ,.-;:\t\n\r\u2013\u2014")
+            if not p:
+                continue
+            while p.endswith(")") and p.count(")") > p.count("("):
+                p = p[:-1].rstrip(" ,.-;:\t\n\r\u2013\u2014")
+            mq2 = QUOTED_PAREN_RE.search(p)
+            if mq2:
+                candidates.append(mq2.group(1))
+                p = p[: mq2.start()].strip(" ,.-;:()[]\"'\t\n\r\u2013\u2014")
+            elif idx >= 1:
+                ms = SHORT_PAREN_RE.search(p)
+                if ms and not re.match(
+                    r"^(?:revised|updated?|amended|supplemental|cik\d*)$",
+                    ms.group(1),
+                    re.IGNORECASE,
+                ):
+                    candidates.append(ms.group(1))
+                    p = p[: ms.start()].strip(" ,.-;:()[]\"'\t\n\r\u2013\u2014")
+            candidates.append(p)
+
+    out: list[str] = []
+    seen: set[str] = set()
+    for c in candidates:
+        k = _normalize_alias_clause(c)
+        if k and k != primary_key and k not in seen:
+            seen.add(k)
+            out.append(k)
+    return out
+
+
 @dataclass
 class BreachFiling:
     """Single verbatim statutory data breach filing from an official government source."""

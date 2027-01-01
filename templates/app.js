@@ -9,8 +9,9 @@
   let page = 1;
   let entityIndex = new Map();
   let entityPageSet = new Set();
-  let fullEntities = []; // [[ek, org, count, sourcesCsv, latest, maxAff, hasPage], ...]
+  let fullEntities = []; // [[ek, org, count, sourcesCsv, latest, maxAff, hasPage, aliases?], ...]
   let fullEntitiesByKey = new Map();
+  let fullEntitiesByAlias = new Map();
   let lastScreenMatches = [];
   let lastScreenInputs = [];
   let uploadedCsvRows = null;
@@ -314,6 +315,99 @@
     a.remove();
   }
 
+  const ALIAS_SPLIT_RE = /(?:[\(\[\-\u2013\u2014]\s*)?(?:\bd\s*[/\.]\s*b\s*[/\.]\s*a\.?|\bdba\b|\bdoing\s+business\s+as\b|\ba\s*[/\.]\s*k\s*[/\.]\s*a\.?|\baka\b|\balso\s+known\s+as\b|\bf\s*[/\.]\s*k\s*[/\.]\s*a\.?|\bfka\b|\bformerly\s+known\s+as\b)(?:\s*:)?(?=\s|$|[\)\],;])/i;
+  const QUOTED_PAREN_RE = /\s*\(\s*["']([^"']{1,60})["']\s*\)\s*$/;
+  const SHORT_PAREN_RE = /\s*\(\s*([A-Za-z0-9&\-]{3,16})\s*\)\s*$/;
+  const ENTITY_TYPE_BOILERPLATE_RE = /,?\s+a\s+[a-z\s]{2,25}(?:corporation|limited\s+liability\s+company|llc|company|partnership)\s*$/i;
+  const LEGAL_SUFFIX_RE = /(?:,?\s+(?:inc\.?|incorporated|llc|l\.l\.c\.?|ltd\.?|limited|corp\.?|corporation|co\.?|company|llp|l\.l\.p\.?|lp|l\.p\.?|p\.c\.?|pc|p\.a\.?|pa|pllc|na|n\.a\.?))+\s*$/i;
+  const GENERIC_ALIAS_STOPWORDS = new Set([
+    "unknown", "the", "and", "inc", "llc", "ltd", "corp", "dba", "aka", "fka",
+    "usa", "group", "services", "holdings", "partners", "management", "company",
+    "corporation", "healthcare", "medical", "health", "financial", "solutions",
+    "systems", "technologies", "international", "american", "national", "united",
+    "north", "south", "east", "west", "central", "first", "state", "city", "county",
+    "revised", "update", "updated", "amended", "supplemental", "submission",
+  ]);
+
+  function trimChars(s, chars) {
+    let start = 0;
+    let end = s.length;
+    while (start < end && chars.includes(s[start])) start += 1;
+    while (end > start && chars.includes(s[end - 1])) end -= 1;
+    return s.slice(start, end);
+  }
+
+  function normalizeAliasClause(text) {
+    let s = String(text || "")
+      .replace(/\u201c|\u201d/g, '"')
+      .replace(/\u2018|\u2019/g, "'")
+      .replace(/\(\s*CIK\s+\d+\s*\)/gi, "")
+      .replace(/[/\\][A-Z]{2}[/\\]/g, " ")
+      .replace(/\s*\(\s*(?:revised|updated?|amended|supplemental)(?:\s+\w+){0,3}\s*\)\s*$/i, "");
+    const trimAll = " ,.-;:()[]\"'\t\n\r\u2013\u2014";
+    s = trimChars(s, trimAll).replace(ENTITY_TYPE_BOILERPLATE_RE, "");
+    s = trimChars(s.toLowerCase(), trimAll);
+    let prev = null;
+    while (prev !== s) {
+      prev = s;
+      s = trimChars(s.replace(LEGAL_SUFFIX_RE, ""), trimAll);
+    }
+    const key = s.replace(/[^a-z0-9]+/g, "").slice(0, 64);
+    if (key.length < 3 || GENERIC_ALIAS_STOPWORDS.has(key)) return "";
+    return key;
+  }
+
+  function extractAliasKeys(orgName, primaryKey) {
+    const s = String(orgName || "")
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 240)
+      .replace(/\u201c|\u201d/g, '"')
+      .replace(/\u2018|\u2019/g, "'");
+    const candidates = [];
+    const mq = QUOTED_PAREN_RE.exec(s);
+    if (mq) {
+      candidates.push(mq[1]);
+      const sNoq = s.slice(0, mq.index).trim();
+      if (!ALIAS_SPLIT_RE.test(sNoq)) candidates.push(sNoq);
+    }
+    const parts = s.split(ALIAS_SPLIT_RE);
+    const trimSoft = " ,.-;:\t\n\r\u2013\u2014";
+    const trimAll = " ,.-;:()[]\"'\t\n\r\u2013\u2014";
+    if (parts.length >= 2) {
+      for (let idx = 0; idx < parts.length; idx += 1) {
+        let p = trimChars(parts[idx], trimSoft);
+        if (!p) continue;
+        while (p.endsWith(")") && (p.split(")").length - 1) > (p.split("(").length - 1)) {
+          p = trimChars(p.slice(0, -1), trimSoft);
+        }
+        const mq2 = QUOTED_PAREN_RE.exec(p);
+        if (mq2) {
+          candidates.push(mq2[1]);
+          p = trimChars(p.slice(0, mq2.index), trimAll);
+        } else if (idx >= 1) {
+          const ms = SHORT_PAREN_RE.exec(p);
+          if (ms && !/^(?:revised|updated?|amended|supplemental|cik\d*)$/i.test(ms[1])) {
+            candidates.push(ms[1]);
+            p = trimChars(p.slice(0, ms.index), trimAll);
+          }
+        }
+        candidates.push(p);
+      }
+    }
+    const out = [];
+    const seen = new Set();
+    for (const c of candidates) {
+      const k = normalizeAliasClause(c);
+      if (k && k !== primaryKey && !seen.has(k)) {
+        seen.add(k);
+        out.push(k);
+      }
+    }
+    return out;
+  }
+
   function normalizeEntityKey(raw) {
     let s = String(raw || "").trim();
     s = s.replace(/\(\s*CIK\s+\d+\s*\)/gi, "");
@@ -453,6 +547,13 @@
         vendorMatched = true;
         seenKeysForVendor.add(exact[0]);
         matches.push({ vendor: v, matchType: "Exact", row: exact });
+      }
+      const aliasHits = fullEntitiesByAlias.get(ek) || [];
+      for (const ent of aliasHits) {
+        if (seenKeysForVendor.has(ent[0])) continue;
+        vendorMatched = true;
+        seenKeysForVendor.add(ent[0]);
+        matches.push({ vendor: v, matchType: "Alias – review", row: ent });
       }
       // Also run contains search even when an exact match exists (e.g. "Conduent" -> "Conduent Business Services, LLC")
       if (ek.length >= 4) {
@@ -740,8 +841,14 @@
       if (entIdx && Array.isArray(entIdx.entities)) {
         fullEntities = entIdx.entities;
         fullEntitiesByKey = new Map();
+        fullEntitiesByAlias = new Map();
         for (const e of fullEntities) {
           fullEntitiesByKey.set(e[0], e);
+          const aliases = Array.isArray(e[7]) ? e[7] : extractAliasKeys(e[1], e[0]);
+          for (const a of aliases) {
+            if (!fullEntitiesByAlias.has(a)) fullEntitiesByAlias.set(a, []);
+            fullEntitiesByAlias.get(a).push(e);
+          }
         }
       }
       applyFilters();
