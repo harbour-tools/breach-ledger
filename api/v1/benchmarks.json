@@ -1,0 +1,699 @@
+{
+  "generated_utc": "2027-01-02T00:13:08Z",
+  "date_span": "2024\u20132026",
+  "total_active_filings": 4846,
+  "unique_normalized_keys": 3071,
+  "multi_source_keys": 761,
+  "normalization_caveat": "Entity counts use strict legal-suffix normalization only (no probabilistic fuzzy merging), so DBA names and subsidiaries are counted separately.",
+  "disclosure_lag": {
+    "unit": "statutory_filings",
+    "unit_note": "Filing-level counts (not deduplicated incidents): a multi-state breach filed in WA, OR, and DE is counted once per portal filing.",
+    "sources_included": [
+      "WA_AG",
+      "OR_AG",
+      "DE_AG"
+    ],
+    "excluded_portals_note": "TX_AG is excluded because its portal date reflects AG website publication date rather than company notice date. CA_AG, SEC_8K_105, and HHS_OCR do not expose structured discovery dates in their bulk feeds.",
+    "n": 1426,
+    "excluded_outliers_or_invalid": 3,
+    "dwell_excluded_outliers_or_invalid": 25,
+    "median_days": 63.0,
+    "p75_days": 163,
+    "p90_days": 284,
+    "over_90d": 572,
+    "over_90d_pct": 40.1,
+    "over_180d": 311,
+    "over_180d_pct": 21.8,
+    "by_source": {
+      "WA_AG": {
+        "n": 647,
+        "excluded": 0,
+        "median_days": 104,
+        "p75_days": 213,
+        "p90_days": 333,
+        "over_90d": 359,
+        "over_180d": 200,
+        "dwell_n": 603,
+        "dwell_excluded": 12,
+        "dwell_median_days": 5
+      },
+      "OR_AG": {
+        "n": 600,
+        "excluded": 1,
+        "median_days": 48.0,
+        "p75_days": 111,
+        "p90_days": 251,
+        "over_90d": 181,
+        "over_180d": 92,
+        "dwell_n": 564,
+        "dwell_excluded": 11,
+        "dwell_median_days": 36.0
+      },
+      "DE_AG": {
+        "n": 179,
+        "excluded": 2,
+        "median_days": 41,
+        "p75_days": 62,
+        "p90_days": 185,
+        "over_90d": 32,
+        "over_180d": 19,
+        "dwell_n": 174,
+        "dwell_excluded": 2,
+        "dwell_median_days": 51.5
+      }
+    }
+  },
+  "paired_dwell_vs_lag": {
+    "scope_note": "Strict paired filing-level sample across WA_AG, OR_AG, and DE_AG containing only filings with valid breach start (0\u20132,000d dwell), discovery, and portal reported dates (0\u20131,500d lag) on the exact same record.",
+    "n": 1339,
+    "dwell_excluded_outliers_or_invalid": 25,
+    "median_dwell_days": 13,
+    "median_lag_days": 64,
+    "lag_exceeds_dwell_count": 899,
+    "lag_exceeds_dwell_pct": 67.1
+  },
+  "hhs_business_associate": {
+    "scope_note": "Scoped strictly to filings present in the latest HHS OCR HIPAA active-cases export (500+ individuals, 2024+); excludes resolved HHS archive cases. Affected totals are filing-level headcounts, not deduplicated unique individuals.",
+    "snapshot_utc": "2027-01-02T00:13:08Z",
+    "total_cases": 682,
+    "ba_cases": 146,
+    "no_ba_cases": 536,
+    "ba_case_pct": 21.4,
+    "ba_median_affected": 8860.5,
+    "no_ba_median_affected": 5097.0,
+    "ba_total_affected": 120686563,
+    "no_ba_total_affected": 81121678,
+    "ba_affected_share_pct": 59.8,
+    "top_ba_org": "Conduent Business Services LLC",
+    "top_ba_affected": 62224658,
+    "ba_affected_share_excl_top_pct": 41.9
+  },
+  "sec_overlap": {
+    "sec_unique_keys": 61,
+    "non_sec_unique_keys": 3023,
+    "overlap_keys": 13
+  },
+  "sec_lead_time": {
+    "n": 18,
+    "sec_first": 18,
+    "different_name": 8,
+    "median_days": 93.0,
+    "min_days": 5,
+    "max_days": 254,
+    "pairs": [
+      {
+        "sec_filer": "Coinbase Global, Inc. (COIN) (CIK 0001679788)",
+        "sec_date": "2025-05-15",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000094/0001679788-25-000094-index.htm",
+        "notice_filer": "Coinbase, Inc.",
+        "notice_date": "2025-05-20",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": true,
+        "lead_days": 5
+      },
+      {
+        "sec_filer": "AMGEN INC (AMGN) (CIK 0000318154)",
+        "sec_date": "2026-07-31",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000119/0000318154-26-000119-index.htm",
+        "notice_filer": "Amgen Inc.",
+        "notice_date": "2026-08-17",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 17
+      },
+      {
+        "sec_filer": "AdaptHealth Corp. (AHCO) (CIK 0001725255)",
+        "sec_date": "2026-07-02",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1725255/000110465926080297/0001104659-26-080297-index.htm",
+        "notice_filer": "AdaptHealth, LLC",
+        "notice_date": "2026-08-14",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 43
+      },
+      {
+        "sec_filer": "PRUDENTIAL FINANCIAL INC (PFH, PRH, PRS, PRU) (CIK 0001137774)",
+        "sec_date": "2024-02-13",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1137774/000119312524033753/0001193125-24-033753-index.htm",
+        "notice_filer": "Prudential Insurance Company of America",
+        "notice_date": "2024-03-29",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": true,
+        "lead_days": 45
+      },
+      {
+        "sec_filer": "Frontier Communications Parent, Inc. (FYBR) (CIK 0000020520)",
+        "sec_date": "2024-04-18",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/20520/000119312524100764/0001193125-24-100764-index.htm",
+        "notice_filer": "Frontier Communications Parent, Inc.",
+        "notice_date": "2024-06-06",
+        "notice_source": "Washington AG",
+        "notice_url": "https://data.wa.gov/d/sb4j-ca4h",
+        "different_name": false,
+        "lead_days": 49
+      },
+      {
+        "sec_filer": "SouthState Corp (SSB) (CIK 0000764038)",
+        "sec_date": "2024-02-09",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/764038/000095010324002017/0000950103-24-002017-index.htm",
+        "notice_filer": "SouthState Bank, N.A.",
+        "notice_date": "2024-03-29",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": true,
+        "lead_days": 49
+      },
+      {
+        "sec_filer": "Sensata Technologies Holding plc (ST) (CIK 0001477294)",
+        "sec_date": "2025-04-09",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1477294/000147729425000047/0001477294-25-000047-index.htm",
+        "notice_filer": "Sensata Technologies, Inc.",
+        "notice_date": "2025-06-05",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": true,
+        "lead_days": 57
+      },
+      {
+        "sec_filer": "Park Dental Partners, Inc. (PARK) (CIK 0002069604)",
+        "sec_date": "2026-09-01",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/2069604/000110465926104300/0001104659-26-104300-index.htm",
+        "notice_filer": "Park Dental Partners, Inc.",
+        "notice_date": "2026-11-05",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 65
+      },
+      {
+        "sec_filer": "Cencora, Inc. (COR) (CIK 0001140859)",
+        "sec_date": "2024-02-27",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1140859/000110465924028288/0001104659-24-028288-index.htm",
+        "notice_filer": "The Lash Group, LLC",
+        "notice_date": "2024-05-17",
+        "notice_source": "Oregon AG",
+        "notice_url": "https://justice.oregon.gov/consumer/DataBreach/",
+        "different_name": true,
+        "lead_days": 80
+      },
+      {
+        "sec_filer": "LEE ENTERPRISES, Inc (LEE) (CIK 0000058361)",
+        "sec_date": "2025-02-18",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/58361/000162828025005855/0001628280-25-005855-index.htm",
+        "notice_filer": "Lee Enterprises",
+        "notice_date": "2025-06-04",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 106
+      },
+      {
+        "sec_filer": "iRhythm Holdings, Inc. (IRTC) (CIK 0001388658)",
+        "sec_date": "2026-06-15",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1388658/000138865826000055/0001388658-26-000055-index.htm",
+        "notice_filer": "iRhythm Technologies, Inc.",
+        "notice_date": "2026-10-03",
+        "notice_source": "HHS OCR HIPAA",
+        "notice_url": "https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf",
+        "different_name": true,
+        "lead_days": 110
+      },
+      {
+        "sec_filer": "CareCloud, Inc. (CCLD, CCLDO) (CIK 0001582982)",
+        "sec_date": "2026-03-27",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1582982/000149315226013239/0001493152-26-013239-index.htm",
+        "notice_filer": "CareCloud, Inc.",
+        "notice_date": "2026-07-24",
+        "notice_source": "HHS OCR HIPAA",
+        "notice_url": "https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf",
+        "different_name": false,
+        "lead_days": 119
+      },
+      {
+        "sec_filer": "MARINEMAX INC (HZO) (CIK 0001057060)",
+        "sec_date": "2024-03-12",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1057060/000095017024030041/0000950170-24-030041-index.htm",
+        "notice_filer": "MarineMax, Inc.",
+        "notice_date": "2024-07-16",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 126
+      },
+      {
+        "sec_filer": "Crimson Wine Group, Ltd (CWGL) (CIK 0001562151)",
+        "sec_date": "2024-07-25",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1562151/000156215124000032/0001562151-24-000032-index.htm",
+        "notice_filer": "Crimson Wine Group",
+        "notice_date": "2024-12-13",
+        "notice_source": "Oregon AG",
+        "notice_url": "https://justice.oregon.gov/consumer/DataBreach/",
+        "different_name": false,
+        "lead_days": 141
+      },
+      {
+        "sec_filer": "First American Financial Corp (FAF) (CIK 0001472787)",
+        "sec_date": "2024-01-12",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1472787/000095017024004247/0000950170-24-004247-index.htm",
+        "notice_filer": "First American Financial Corporation",
+        "notice_date": "2024-06-10",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 150
+      },
+      {
+        "sec_filer": "CONDUENT Inc (CNDT) (CIK 0001677703)",
+        "sec_date": "2025-04-14",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1677703/000167770325000067/0001677703-25-000067-index.htm",
+        "notice_filer": "Conduent Business Services, LLC",
+        "notice_date": "2025-10-08",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": true,
+        "lead_days": 177
+      },
+      {
+        "sec_filer": "Krispy Kreme, Inc. (DNUT) (CIK 0001857154)",
+        "sec_date": "2024-12-11",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/1857154/000185715424000123/0001857154-24-000123-index.htm",
+        "notice_filer": "Krispy Kreme Doughnut Corporation",
+        "notice_date": "2025-06-16",
+        "notice_source": "Delaware AG",
+        "notice_url": "https://data.delaware.gov/d/dir6-wx8v",
+        "different_name": true,
+        "lead_days": 187
+      },
+      {
+        "sec_filer": "UFP TECHNOLOGIES INC (UFPT) (CIK 0000914156)",
+        "sec_date": "2026-02-24",
+        "sec_url": "https://www.sec.gov/Archives/edgar/data/914156/000162828026011152/0001628280-26-011152-index.htm",
+        "notice_filer": "UFP Technologies Inc.",
+        "notice_date": "2026-11-05",
+        "notice_source": "California AG",
+        "notice_url": "https://oag.ca.gov/privacy/databreach/list",
+        "different_name": false,
+        "lead_days": 254
+      }
+    ],
+    "excluded": [
+      {
+        "company": "Boston Scientific",
+        "reason": "the company describes the May 2026 incident in its state notices as unrelated to the one in its 8-K"
+      },
+      {
+        "company": "AT&T",
+        "reason": "the April 2024 state notices and July 2024 8-K cover different incidents"
+      },
+      {
+        "company": "Bitcoin Depot",
+        "reason": "the 2025 state notices cover a 2024 incident; the April 2026 8-K covers a later one"
+      },
+      {
+        "company": "UnitedHealth / Change Healthcare",
+        "reason": "its original HHS report is not in our snapshot, so the first notice date is unknown"
+      }
+    ],
+    "dropped_needs_review": []
+  },
+  "sources": [
+    {
+      "source": "CA_AG",
+      "source_label": "California AG",
+      "count": 1801,
+      "min_date": "2024-01-02",
+      "max_date": "2026-12-21"
+    },
+    {
+      "source": "TX_AG",
+      "source_label": "Texas AG",
+      "count": 769,
+      "min_date": "2025-09-22",
+      "max_date": "2026-12-30"
+    },
+    {
+      "source": "HHS_OCR",
+      "source_label": "HHS OCR HIPAA",
+      "count": 682,
+      "min_date": "2024-02-06",
+      "max_date": "2026-11-25"
+    },
+    {
+      "source": "OR_AG",
+      "source_label": "Oregon AG",
+      "count": 675,
+      "min_date": "2024-01-03",
+      "max_date": "2026-12-29"
+    },
+    {
+      "source": "WA_AG",
+      "source_label": "Washington AG",
+      "count": 647,
+      "min_date": "2024-01-03",
+      "max_date": "2026-12-21"
+    },
+    {
+      "source": "DE_AG",
+      "source_label": "Delaware AG",
+      "count": 187,
+      "min_date": "2024-01-11",
+      "max_date": "2026-12-22"
+    },
+    {
+      "source": "SEC_8K_105",
+      "source_label": "SEC EDGAR 8-K (Item 1.05)",
+      "count": 85,
+      "min_date": "2024-01-12",
+      "max_date": "2026-12-29"
+    }
+  ],
+  "monthly_filings": [
+    {
+      "month": "2026-12",
+      "count": 276
+    },
+    {
+      "month": "2026-11",
+      "count": 245
+    },
+    {
+      "month": "2026-10",
+      "count": 257
+    },
+    {
+      "month": "2026-09",
+      "count": 230
+    },
+    {
+      "month": "2026-08",
+      "count": 198
+    },
+    {
+      "month": "2026-07",
+      "count": 214
+    },
+    {
+      "month": "2026-06",
+      "count": 179
+    },
+    {
+      "month": "2026-05",
+      "count": 196
+    },
+    {
+      "month": "2026-04",
+      "count": 147
+    },
+    {
+      "month": "2026-03",
+      "count": 176
+    },
+    {
+      "month": "2026-02",
+      "count": 142
+    },
+    {
+      "month": "2026-01",
+      "count": 129
+    },
+    {
+      "month": "2025-12",
+      "count": 135
+    },
+    {
+      "month": "2025-11",
+      "count": 88
+    },
+    {
+      "month": "2025-10",
+      "count": 99
+    },
+    {
+      "month": "2025-09",
+      "count": 96
+    },
+    {
+      "month": "2025-08",
+      "count": 114
+    },
+    {
+      "month": "2025-07",
+      "count": 133
+    }
+  ],
+  "top_multi_jurisdiction": [
+    {
+      "entity_key": "conduentbusinessservices",
+      "org_name": "Conduent Business Services, LLC (revised submission)",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 14,
+      "latest_date": "2026-05-20",
+      "max_affected": 62486662,
+      "has_page": true
+    },
+    {
+      "entity_key": "berkeleyresearchgroup",
+      "org_name": "Berkeley Research Group, LLC",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 8,
+      "latest_date": "2026-11-23",
+      "max_affected": 1191471,
+      "has_page": true
+    },
+    {
+      "entity_key": "prismmedicalproducts",
+      "org_name": "Prism Medical Products, LLC",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-11-20",
+      "max_affected": 1326066,
+      "has_page": true
+    },
+    {
+      "entity_key": "dentaquest",
+      "org_name": "DentaQuest LLC",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-11-19",
+      "max_affected": 29000000,
+      "has_page": true
+    },
+    {
+      "entity_key": "premisehealthholding",
+      "org_name": "Premise Health Holding Corp",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-11-10",
+      "max_affected": 2760238,
+      "has_page": true
+    },
+    {
+      "entity_key": "ridgewaypharmacy",
+      "org_name": "Ridgeway Pharmacy Ltd",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-09-25",
+      "max_affected": 258920,
+      "has_page": true
+    },
+    {
+      "entity_key": "carecloud",
+      "org_name": "CareCloud, Inc.",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "SEC_8K_105",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-08-18",
+      "max_affected": 3756469,
+      "has_page": true
+    },
+    {
+      "entity_key": "unlimitedtechnologysystems",
+      "org_name": "Unlimited Technology Systems, LLC",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-07-23",
+      "max_affected": 3836316,
+      "has_page": true
+    },
+    {
+      "entity_key": "naviabenefitsolutions",
+      "org_name": "Navia Benefit Solutions, Inc.",
+      "source_count": 6,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 6,
+      "latest_date": "2026-03-20",
+      "max_affected": 2697540,
+      "has_page": true
+    },
+    {
+      "entity_key": "episource",
+      "org_name": "Episource, LLC",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 15,
+      "latest_date": "2026-02-11",
+      "max_affected": 6725572,
+      "has_page": true
+    },
+    {
+      "entity_key": "700credit",
+      "org_name": "700Credit, LLC",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 8,
+      "latest_date": "2026-12-21",
+      "max_affected": 5836521,
+      "has_page": true
+    },
+    {
+      "entity_key": "dorsata",
+      "org_name": "Dorsata, Inc.",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 8,
+      "latest_date": "2026-12-04",
+      "max_affected": 456548,
+      "has_page": true
+    },
+    {
+      "entity_key": "quantumhealth",
+      "org_name": "Quantum Health, Inc.",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 7,
+      "latest_date": "2026-10-28",
+      "max_affected": 1911559,
+      "has_page": true
+    },
+    {
+      "entity_key": "networkingtechnology",
+      "org_name": "Networking Technology, Inc.",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "TX_AG",
+        "WA_AG"
+      ],
+      "filings_count": 7,
+      "latest_date": "2026-10-23",
+      "max_affected": 353844,
+      "has_page": true
+    },
+    {
+      "entity_key": "medusind",
+      "org_name": "Medusind, Inc.",
+      "source_count": 5,
+      "sources": [
+        "CA_AG",
+        "DE_AG",
+        "HHS_OCR",
+        "OR_AG",
+        "WA_AG"
+      ],
+      "filings_count": 7,
+      "latest_date": "2025-02-11",
+      "max_affected": 701475,
+      "has_page": true
+    }
+  ]
+}

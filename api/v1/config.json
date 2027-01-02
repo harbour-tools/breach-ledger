@@ -1,0 +1,6 @@
+{
+  "base_url": "https://harbour-tools.github.io/breach-ledger",
+  "checkout_pro_url": "",
+  "public_index_limit": 1000,
+  "correction_url": "https://github.com/harbour-tools/breach-ledger/issues/new?title=Correction+Request"
+}

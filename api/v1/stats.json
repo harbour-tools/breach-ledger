@@ -1,0 +1,122 @@
+{
+  "generated_utc": "2027-01-02T00:13:08Z",
+  "total_filings": 4846,
+  "unique_entities": 3071,
+  "multi_source_entities": 761,
+  "sources": [
+    {
+      "source": "CA_AG",
+      "source_label": "California AG",
+      "count": 1801,
+      "min_date": "2024-01-02",
+      "max_date": "2026-12-21"
+    },
+    {
+      "source": "TX_AG",
+      "source_label": "Texas AG",
+      "count": 769,
+      "min_date": "2025-09-22",
+      "max_date": "2026-12-30"
+    },
+    {
+      "source": "HHS_OCR",
+      "source_label": "HHS OCR HIPAA",
+      "count": 682,
+      "min_date": "2024-02-06",
+      "max_date": "2026-11-25"
+    },
+    {
+      "source": "OR_AG",
+      "source_label": "Oregon AG",
+      "count": 675,
+      "min_date": "2024-01-03",
+      "max_date": "2026-12-29"
+    },
+    {
+      "source": "WA_AG",
+      "source_label": "Washington AG",
+      "count": 647,
+      "min_date": "2024-01-03",
+      "max_date": "2026-12-21"
+    },
+    {
+      "source": "DE_AG",
+      "source_label": "Delaware AG",
+      "count": 187,
+      "min_date": "2024-01-11",
+      "max_date": "2026-12-22"
+    },
+    {
+      "source": "SEC_8K_105",
+      "source_label": "SEC EDGAR 8-K (Item 1.05)",
+      "count": 85,
+      "min_date": "2024-01-12",
+      "max_date": "2026-12-29"
+    }
+  ],
+  "last_ingest": [
+    {
+      "source": "CA_AG",
+      "status": "ok",
+      "fetched_count": 1801,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:45Z",
+      "error_message": ""
+    },
+    {
+      "source": "DE_AG",
+      "status": "ok",
+      "fetched_count": 187,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:56Z",
+      "error_message": ""
+    },
+    {
+      "source": "HHS_OCR",
+      "status": "ok",
+      "fetched_count": 682,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:13:08Z",
+      "error_message": ""
+    },
+    {
+      "source": "OR_AG",
+      "status": "ok",
+      "fetched_count": 675,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:54Z",
+      "error_message": ""
+    },
+    {
+      "source": "SEC_8K_105",
+      "status": "ok",
+      "fetched_count": 85,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:58Z",
+      "error_message": ""
+    },
+    {
+      "source": "TX_AG",
+      "status": "ok",
+      "fetched_count": 769,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:47Z",
+      "error_message": ""
+    },
+    {
+      "source": "WA_AG",
+      "status": "ok",
+      "fetched_count": 647,
+      "inserted_count": 0,
+      "withdrawn_count": 0,
+      "run_utc": "2027-01-02T00:12:49Z",
+      "error_message": ""
+    }
+  ]
+}

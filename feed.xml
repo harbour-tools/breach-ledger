@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>BreachLedger — US Statutory Data Breach Filings</title>
+    <link>https://harbour-tools.github.io/breach-ledger/</link>
+    <atom:link href="https://harbour-tools.github.io/breach-ledger/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Daily normalized index of public US State Attorney General, SEC Form 8-K Item 1.05, and HHS OCR HIPAA breach filings.</description>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 02 Jan 2027 00:13:09 +0000</lastBuildDate>
+    <item>
+      <title>[Texas AG] Baron &amp; Budd, P.C.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-1febca25d24864fc</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 13,910 | Disclosed data types: Name of individual, Social Security Number Information, Medical Information, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Baylor Scott &amp; White Health</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-59d2799653e6daad</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 8,775,696 | Disclosed data types: Name of individual, Address, Social Security Number Information, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Vivint LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-6184df04ebcaf249</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 582 | Disclosed data types: Name of individual, Medical Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Prosperity Home Mortgage, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-6268e71c46d1a6f3</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 37,173 | Disclosed data types: Name of individual, Address, Social Security Number Information, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Medforth Global Education, aka University Support Services, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-6400a2d2021e354c</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 8,975 | Disclosed data types: Name of individual, Address, Social Security Number Information, Government-issued ID number (e.g. passport, state ID card), Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Noble Knight Games</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-6482b767ccdba1ed</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 7,349 | Disclosed data types: Name of individual, Address, Financial Information (e.g. account number, credit or debit card number) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Plus500US Financial Services, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-ae58559b9b4ab54b</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 3,559 | Disclosed data types: Driver’s License number, Government-issued ID number (e.g. passport, state ID card) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] City of McMinnville</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-b9c8908e89bf8a51</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 125,607 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number, Financial Information (e.g. account number, credit or debit card number), Medical Information, Health Insurance Information, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Innovative Employee Solutions</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-bffda5d863e07ab2</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-30 | Jurisdiction: Texas AG | Disclosed total affected: 31,061 | Disclosed data types: Name of individual, Social Security Number Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Ottno, Inc., d/b/a National Auto Loan Network</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-0135d644a8b0d549</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Texas AG | Disclosed total affected: 61,604 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Empower Federal Credit Union</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-2672bacf16eba6a2</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Texas AG | Disclosed total affected: 345,349 | Disclosed data types: Name of individual, Social Security Number Information, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] City of McMinnville</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-2bfe9b01287b6345</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Disclosed total affected: 125,607 | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Legacy Family Tree Webinars</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-346304378472ce2a</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Ernst &amp; Young LLP</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-3543fd882cfa97d5</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Saint Mary's College of California</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-42296c8df9305aca</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Beta Bionics</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-49fd1fb2e6e26af1</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] ezTaxReturn.com</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-4dc5c2d7e06237a1</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Disclosed total affected: 2,600,000 | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Innovative Employee Solutions</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-4fee503c49e0f287</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Disclosed total affected: 31,061 | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Flight Centre USA</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-60e102c3ac9144e7</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Disclosed total affected: 24,095 | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Media Signage Inc.</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-61faa97a372cf97e</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Disclosed total affected: 349,000 | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[SEC EDGAR 8-K (Item 1.05)] Alphabet Inc. (GOOG, GOOGL, GOOGM, GOOGN) (CIK 0001652044)</title>
+      <link>https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/0001652044-26-000091-index.htm</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-81d0a6a1ec5f4110</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: SEC EDGAR 8-K (Item 1.05) | Filing detail: SEC Form 8-K — Item 1.05 filing | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] TrueBlue, Inc.</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-92cd714c34b1eab7</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] LightBeam Health Solutions</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a427ac445017cb6d</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Banker's Toolbox, Inc.</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-c7b1248427d91769</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] YAZIO</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-dacd51e4be57d8ed</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Safeway Holdings, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-ddc3cff813edc4b5</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Texas AG | Disclosed data types: Name of individual | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Oregon AG] Gain Servicing</title>
+      <link>https://justice.oregon.gov/consumer/DataBreach/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-e254ce059d37f236</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-29 | Jurisdiction: Oregon AG | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Centavo, Inc. d.b.a Payabli</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-063a922adae790d6</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 7,030 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Nissan North America, Inc.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-177cd92dcb47496e</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 141,001 | Disclosed data types: Social Security Number Information, Financial Information (e.g. account number, credit or debit card number) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Parchment LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-1c39219fd07e389b</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 127,271 | Disclosed data types: Name of individual, Address, Social Security Number Information, Other, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] W.L. Gore &amp; Associates, Inc.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-1e1ada55e0086d52</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 12,064 | Disclosed data types: Name of individual, Address, Financial Information (e.g. account number, credit or debit card number), Other | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Securities Support Unit, LLP d/b/a Advisor’s Advantage Network</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-229eca4e1d9efe40</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 11,156 | Disclosed data types: Name of individual, Social Security Number Information, Financial Information (e.g. account number, credit or debit card number) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] MyHeritage Ltd</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-28f5c0f9790206e7</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 128,257 | Disclosed data types: Name of individual, Address, Financial Information (e.g. account number, credit or debit card number), Other | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] TrueBlue, Inc.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-2a67ef1e4289e2a8</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Jurisdiction affected: 6,108 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, D… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Bangkok Bank PCL - New York Branch</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-4935e9b3abaf12ea</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 7,927 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] MySchoolWorx LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-5499ba36d99d9354</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 83,595 | Disclosed data types: Name of individual, Address, Social Security Number Information, Medical Information, Other, Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Jasper-Newton Electric Co-op, Inc.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-5f9b716fd957e80f</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 2,440 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Medical Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] The Credit Pros International, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-69d908f49fd71a58</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 11,474 | Disclosed data types: Name of individual, Address, Social Security Number Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Foundations Investment Advisors</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-7b8f2cac5d87719a</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 30,524 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Cherokee Legal Holdings Dba Gain Servicing</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-7c3a695b1095bdd8</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 105,845 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, Health In… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Oscar Management Corp.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-7ec48093214f9509</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 8,103,237 | Disclosed data types: Name of individual, Social Security Number Information, Medical Information, Health Insurance Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Buzzi Unicem USA Inc.; affiliated entities Alamo Concrete Products Company; Alamo Cement Company</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-7f25d7b6626acb6d</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 20,800 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, H… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Brookdale Senior Living Inc.</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-86d61100a9ac59b7</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 1,363,979 | Disclosed data types: Name of individual, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, Health In… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Saint Mary’s College of California</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-960793540ba52b74</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 156,543 | Disclosed data types: Social Security Number Information, Government-issued ID number (e.g. passport, state ID card) | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Paul Hastings LLP</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-9938f9e6c0082dc7</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 47,170 | Disclosed data types: Other | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Fisher59, LLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a2a41542ed3c8afb</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 2,087 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Health Insurance Information | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Leffman Law Firm PLLC</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a53f3fddc897ea4a</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 475 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, H… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Winston &amp; Strawn LLP, n/k/a/ Winston Taylor LLP</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a5a21bd0b75c3a6e</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 2,893 | Disclosed data types: Name of individual, Address, Social Security Number Information, Financial Information (e.g. account number, credit or debit card number), Date of Birth | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] US Foods, Inc</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a5c3a3ed8561b120</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 34,340 | Disclosed data types: Social Security Number Information, Driver’s License number, Government-issued ID number (e.g. passport, state ID card), Financial Information (e.g. account number, credit or debit card number), Medical Information, Health Insurance Information… | Verbatim official public filing metadata.</description>
+    </item>
+    <item>
+      <title>[Texas AG] Somervell County, Texas</title>
+      <link>https://oag.my.site.com/datasecuritybreachreport/s/</link>
+      <guid isPermaLink="false">https://harbour-tools.github.io/breach-ledger/#filing-a877c3a49c5c6f35</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Reported: 2026-12-28 | Jurisdiction: Texas AG | Disclosed total affected: 554 | Disclosed data types: Name of individual, Address, Social Security Number Information, Driver’s License number | Verbatim official public filing metadata.</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>US Statutory Data Breach Benchmarks (2024–2026) | BreachLedger</title>
+  <meta name="description" content="Filing-level benchmarks on US statutory data breach disclosure lag, breach dwell time, HHS HIPAA Business Associate flags, and multi-portal filing coverage." />
+  <link rel="canonical" href="https://harbour-tools.github.io/breach-ledger/insights.html" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header"><div class="wrap header-inner">
+    <div>
+      <div class="brand-row"><span class="brand-mark">BL</span><h1><a href="./index.html">BreachLedger</a></h1><span class="badge">Disclosure Benchmarks</span></div>
+      <p class="subtitle">Auto-computed filing-level metrics across 4,846 indexed US statutory filings (2024–2026) from 7 official federal &amp; state portals. Machine-readable JSON: <a href="./api/v1/benchmarks.json">benchmarks.json</a>.</p>
+    </div>
+    <nav class="header-links">
+      <a href="./index.html" class="btn btn-primary">Vendor Screener &amp; Search</a>
+      <a href="./entities.html" class="btn btn-ghost">Organization Directory</a>
+      <a href="./api/v1/benchmarks.json" class="btn btn-ghost">Benchmarks JSON</a>
+      <a href="./feed.xml" class="btn btn-ghost">RSS Feed</a>
+    </nav>
+  </div></header>
+  <main class="wrap" style="padding-top:16px;padding-bottom:32px;">
+    <section class="stats-grid" aria-label="Headline benchmark metrics">
+      <div class="stat-card"><div class="stat-label">Median Discovery → AG Filing Lag</div><div class="stat-value">63 days</div><div class="muted">n=1,426 filings (WA, OR, DE AGs)</div></div>
+      <div class="stat-card"><div class="stat-label">Filings Over 90 Days Post-Discovery</div><div class="stat-value">40.1%</div><div class="muted">572 filings (&gt;180d: 21.8%)</div></div>
+      <div class="stat-card"><div class="stat-label">Lag Exceeded Dwell Time (Paired)</div><div class="stat-value">67.1%</div><div class="muted">n=1,339 same-filing pairs</div></div>
+      <div class="stat-card"><div class="stat-label">HHS BA Share (Excl. Top Outlier)</div><div class="stat-value">41.9%</div><div class="muted">From 21.4% of current HHS snapshot</div></div>
+    </section>
+    <section class="insights-section">
+      <h2>1. Discovery-to-Filing Disclosure Lag &amp; Paired Dwell Time (Filing-Level)</h2>
+      <p>Across <strong>1,426</strong> statutory filings with valid official discovery and portal-reported dates (Washington, Oregon, and Delaware AGs; 3 invalid or &gt;1,500-day lag records and 25 invalid or &gt;2,000-day dwell records excluded), the median interval from discovery to state AG filing is <strong>63 days</strong> and the 90th percentile is <strong>284 days</strong>.</p>
+      <p>Restricting strictly to the <strong>1,339</strong> filings that disclose all three dates (breach start, discovery, and portal reported) on the exact same record, median dwell time (start → discovery) is <strong>13 days</strong> vs a median reporting interval (discovery → AG filing) of <strong>64 days</strong>. In <strong>67.1%</strong> (899/1,339) of paired filings, the post-discovery filing interval exceeded dwell time.</p>
+      <div class="callout-note">Filing-level counts (not deduplicated incidents): a multi-state breach filed in WA, OR, and DE is counted once per portal filing. TX_AG is excluded because its portal date reflects AG website publication date rather than company notice date. CA_AG, SEC_8K_105, and HHS_OCR do not expose structured discovery dates in their bulk feeds.</div>
+      <div class="table-wrap"><table><thead><tr><th>Portal</th><th class="num">Filings (n)</th><th class="num">Median Lag</th><th class="num">75th Pct</th><th class="num">90th Pct</th><th class="num">&gt;90 Days</th><th class="num">&gt;180 Days</th><th class="num">Median Dwell</th></tr></thead><tbody>
+<tr><td><span class="pill">Washington AG</span></td><td class="num">647</td><td class="num">104d</td><td class="num">213d</td><td class="num">333d</td><td class="num">359</td><td class="num">200</td><td class="num">5d</td></tr>
+<tr><td><span class="pill">Oregon AG</span></td><td class="num">600</td><td class="num">48d</td><td class="num">111d</td><td class="num">251d</td><td class="num">181</td><td class="num">92</td><td class="num">36d</td></tr>
+<tr><td><span class="pill">Delaware AG</span></td><td class="num">179</td><td class="num">41d</td><td class="num">62d</td><td class="num">185d</td><td class="num">32</td><td class="num">19</td><td class="num">51.5d</td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="insights-section">
+      <h2>2. Business Associate Flag Breakdown (HHS OCR HIPAA Reports)</h2>
+      <p>In the latest HHS OCR HIPAA active-cases snapshot (<strong>682</strong> reports affecting 500+ individuals), <strong>146 (21.4%)</strong> carry a Business Associate flag, compared with <strong>536</strong> filings without a Business Associate flag. Reports with a Business Associate flag show a higher median reported count (<strong>8,860.5</strong> vs <strong>5,097</strong>) and represent <strong>120,686,563</strong> of <strong>201,808,241</strong> filing-level affected headcounts (59.8%). Note: one large vendor filing (Conduent Business Services LLC, 62,224,658 individuals) heavily skews total headcount. Excluding that single filing, Business Associates still account for <strong>41.9%</strong> of affected individuals (vs <strong>59.8%</strong> overall) across <strong>21.4%</strong> of active HHS cases.</p>
+      <div class="callout-note">Scoped strictly to filings present in the latest HHS OCR HIPAA active-cases export (500+ individuals, 2024+); excludes resolved HHS archive cases. Affected totals are filing-level headcounts, not deduplicated unique individuals.</div>
+    </section>
+    <section class="insights-section">
+      <h2>3. Multi-Portal Coverage &amp; SEC Form 8-K Blind Spot</h2>
+      <p>Monitoring SEC Form 8-K Item 1.05 alone covers <strong>61</strong> strictly normalized public-company keys (only <strong>13</strong> of which also appear under the same normalized key in the 6 State AG &amp; HHS portals), compared with <strong>3,023</strong> normalized keys across State AGs and HHS OCR. Private SaaS vendors, healthcare business associates, law firms, and regional suppliers rarely file Form 8-K.</p>
+      <div class="callout-note">Entity counts use strict legal-suffix normalization only (no probabilistic fuzzy merging), so DBA names and subsidiaries are counted separately.</div>
+      <h3>Top Multi-Jurisdiction Organizations (Strictly Normalized)</h3>
+      <div class="table-wrap"><table><thead><tr><th>Organization (Verbatim Primary)</th><th class="num">Portals</th><th>Jurisdictions</th><th class="num">Filings</th><th>Latest</th><th class="num">Max Disclosed Affected</th></tr></thead><tbody>
+<tr><td class="org-name"><a href="./entity/conduentbusinessservices.html">Conduent Business Services, LLC (revised submission)</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">14</td><td class="mono">2026-05-20</td><td class="num">62,486,662</td></tr>
+<tr><td class="org-name"><a href="./entity/berkeleyresearchgroup.html">Berkeley Research Group, LLC</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">8</td><td class="mono">2026-11-23</td><td class="num">1,191,471</td></tr>
+<tr><td class="org-name"><a href="./entity/prismmedicalproducts.html">Prism Medical Products, LLC</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-11-20</td><td class="num">1,326,066</td></tr>
+<tr><td class="org-name"><a href="./entity/dentaquest.html">DentaQuest LLC</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-11-19</td><td class="num">29,000,000</td></tr>
+<tr><td class="org-name"><a href="./entity/premisehealthholding.html">Premise Health Holding Corp</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-11-10</td><td class="num">2,760,238</td></tr>
+<tr><td class="org-name"><a href="./entity/ridgewaypharmacy.html">Ridgeway Pharmacy Ltd</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-09-25</td><td class="num">258,920</td></tr>
+<tr><td class="org-name"><a href="./entity/carecloud.html">CareCloud, Inc.</a></td><td class="num">6</td><td>CA_AG, HHS_OCR, OR_AG, SEC_8K_105, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-08-18</td><td class="num">3,756,469</td></tr>
+<tr><td class="org-name"><a href="./entity/unlimitedtechnologysystems.html">Unlimited Technology Systems, LLC</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-07-23</td><td class="num">3,836,316</td></tr>
+<tr><td class="org-name"><a href="./entity/naviabenefitsolutions.html">Navia Benefit Solutions, Inc.</a></td><td class="num">6</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">6</td><td class="mono">2026-03-20</td><td class="num">2,697,540</td></tr>
+<tr><td class="org-name"><a href="./entity/episource.html">Episource, LLC</a></td><td class="num">5</td><td>CA_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">15</td><td class="mono">2026-02-11</td><td class="num">6,725,572</td></tr>
+<tr><td class="org-name"><a href="./entity/700credit.html">700Credit, LLC</a></td><td class="num">5</td><td>CA_AG, DE_AG, OR_AG, TX_AG, WA_AG</td><td class="num">8</td><td class="mono">2026-12-21</td><td class="num">5,836,521</td></tr>
+<tr><td class="org-name"><a href="./entity/dorsata.html">Dorsata, Inc.</a></td><td class="num">5</td><td>CA_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">8</td><td class="mono">2026-12-04</td><td class="num">456,548</td></tr>
+<tr><td class="org-name"><a href="./entity/quantumhealth.html">Quantum Health, Inc.</a></td><td class="num">5</td><td>CA_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">7</td><td class="mono">2026-10-28</td><td class="num">1,911,559</td></tr>
+<tr><td class="org-name"><a href="./entity/networkingtechnology.html">Networking Technology, Inc.</a></td><td class="num">5</td><td>CA_AG, HHS_OCR, OR_AG, TX_AG, WA_AG</td><td class="num">7</td><td class="mono">2026-10-23</td><td class="num">353,844</td></tr>
+<tr><td class="org-name"><a href="./entity/medusind.html">Medusind, Inc.</a></td><td class="num">5</td><td>CA_AG, DE_AG, HHS_OCR, OR_AG, WA_AG</td><td class="num">7</td><td class="mono">2025-02-11</td><td class="num">701,475</td></tr>
+      </tbody></table></div>
+    </section>
+    <section class="insights-section" id="sec-lead-time">
+      <h2>4. SEC 8-K Date vs First State or HHS Notice (Hand-Reviewed Incidents)</h2>
+      <p>We reviewed incidents that appear both as an SEC Form 8-K Item 1.05 filing and as a notice in the state AG or HHS portals we index. In <strong>18 of 18</strong> the 8-K came first, by a median of <strong>93 days</strong> (range 5–254). In <strong>8</strong> the notice was filed under a different company name from the 8-K, so an exact-name search for the SEC filer misses it.</p>
+      <div class="callout-note">Limits: Item 1.05 applies to SEC-reporting companies only. &quot;First notice&quot; means the earliest in the CA, TX, WA, OR and DE Attorney General portals and HHS OCR; other states may have been notified sooner. The index starts in January 2024; First American&#x27;s January 2024 filing amends an 8-K from December 2023, so its gap is understated here. The two filings follow different legal triggers, so the gap does not show that any notice was late. This is the set we could match, not a random sample.</div>
+      <div class="table-wrap"><table><thead><tr><th>SEC Filer</th><th>8-K Filed</th><th>Notice Filed By</th><th>First Portal</th><th>Notice Date</th><th class="num">Days Between</th></tr></thead><tbody>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1679788/000167978825000094/0001679788-25-000094-index.htm" target="_blank" rel="noopener noreferrer">Coinbase Global, Inc.</a></td><td>2025-05-15</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Coinbase, Inc.</a></td><td>California AG</td><td>2025-05-20</td><td class="num">5</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/318154/000031815426000119/0000318154-26-000119-index.htm" target="_blank" rel="noopener noreferrer">AMGEN INC</a></td><td>2026-07-31</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Amgen Inc.</a></td><td>California AG</td><td>2026-08-17</td><td class="num">17</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1725255/000110465926080297/0001104659-26-080297-index.htm" target="_blank" rel="noopener noreferrer">AdaptHealth Corp.</a></td><td>2026-07-02</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">AdaptHealth, LLC</a></td><td>California AG</td><td>2026-08-14</td><td class="num">43</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1137774/000119312524033753/0001193125-24-033753-index.htm" target="_blank" rel="noopener noreferrer">PRUDENTIAL FINANCIAL INC</a></td><td>2024-02-13</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Prudential Insurance Company of America</a></td><td>California AG</td><td>2024-03-29</td><td class="num">45</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/20520/000119312524100764/0001193125-24-100764-index.htm" target="_blank" rel="noopener noreferrer">Frontier Communications Parent, Inc.</a></td><td>2024-04-18</td><td><a href="https://data.wa.gov/d/sb4j-ca4h" target="_blank" rel="noopener noreferrer">Frontier Communications Parent, Inc.</a></td><td>Washington AG</td><td>2024-06-06</td><td class="num">49</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/764038/000095010324002017/0000950103-24-002017-index.htm" target="_blank" rel="noopener noreferrer">SouthState Corp</a></td><td>2024-02-09</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">SouthState Bank, N.A.</a></td><td>California AG</td><td>2024-03-29</td><td class="num">49</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1477294/000147729425000047/0001477294-25-000047-index.htm" target="_blank" rel="noopener noreferrer">Sensata Technologies Holding plc</a></td><td>2025-04-09</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Sensata Technologies, Inc.</a></td><td>California AG</td><td>2025-06-05</td><td class="num">57</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/2069604/000110465926104300/0001104659-26-104300-index.htm" target="_blank" rel="noopener noreferrer">Park Dental Partners, Inc.</a></td><td>2026-09-01</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Park Dental Partners, Inc.</a></td><td>California AG</td><td>2026-11-05</td><td class="num">65</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1140859/000110465924028288/0001104659-24-028288-index.htm" target="_blank" rel="noopener noreferrer">Cencora, Inc.</a></td><td>2024-02-27</td><td><a href="https://justice.oregon.gov/consumer/DataBreach/" target="_blank" rel="noopener noreferrer">The Lash Group, LLC</a></td><td>Oregon AG</td><td>2024-05-17</td><td class="num">80</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/58361/000162828025005855/0001628280-25-005855-index.htm" target="_blank" rel="noopener noreferrer">LEE ENTERPRISES, Inc</a></td><td>2025-02-18</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Lee Enterprises</a></td><td>California AG</td><td>2025-06-04</td><td class="num">106</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1388658/000138865826000055/0001388658-26-000055-index.htm" target="_blank" rel="noopener noreferrer">iRhythm Holdings, Inc.</a></td><td>2026-06-15</td><td><a href="https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf" target="_blank" rel="noopener noreferrer">iRhythm Technologies, Inc.</a></td><td>HHS OCR HIPAA</td><td>2026-10-03</td><td class="num">110</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1582982/000149315226013239/0001493152-26-013239-index.htm" target="_blank" rel="noopener noreferrer">CareCloud, Inc.</a></td><td>2026-03-27</td><td><a href="https://ocrportal.hhs.gov/ocr/breach/breach_report.jsf" target="_blank" rel="noopener noreferrer">CareCloud, Inc.</a></td><td>HHS OCR HIPAA</td><td>2026-07-24</td><td class="num">119</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1057060/000095017024030041/0000950170-24-030041-index.htm" target="_blank" rel="noopener noreferrer">MARINEMAX INC</a></td><td>2024-03-12</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">MarineMax, Inc.</a></td><td>California AG</td><td>2024-07-16</td><td class="num">126</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1562151/000156215124000032/0001562151-24-000032-index.htm" target="_blank" rel="noopener noreferrer">Crimson Wine Group, Ltd</a></td><td>2024-07-25</td><td><a href="https://justice.oregon.gov/consumer/DataBreach/" target="_blank" rel="noopener noreferrer">Crimson Wine Group</a></td><td>Oregon AG</td><td>2024-12-13</td><td class="num">141</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1472787/000095017024004247/0000950170-24-004247-index.htm" target="_blank" rel="noopener noreferrer">First American Financial Corp</a></td><td>2024-01-12</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">First American Financial Corporation</a></td><td>California AG</td><td>2024-06-10</td><td class="num">150</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1677703/000167770325000067/0001677703-25-000067-index.htm" target="_blank" rel="noopener noreferrer">CONDUENT Inc</a></td><td>2025-04-14</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">Conduent Business Services, LLC</a></td><td>California AG</td><td>2025-10-08</td><td class="num">177</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/1857154/000185715424000123/0001857154-24-000123-index.htm" target="_blank" rel="noopener noreferrer">Krispy Kreme, Inc.</a></td><td>2024-12-11</td><td><a href="https://data.delaware.gov/d/dir6-wx8v" target="_blank" rel="noopener noreferrer">Krispy Kreme Doughnut Corporation</a></td><td>Delaware AG</td><td>2025-06-16</td><td class="num">187</td></tr>
+<tr><td><a href="https://www.sec.gov/Archives/edgar/data/914156/000162828026011152/0001628280-26-011152-index.htm" target="_blank" rel="noopener noreferrer">UFP TECHNOLOGIES INC</a></td><td>2026-02-24</td><td><a href="https://oag.ca.gov/privacy/databreach/list" target="_blank" rel="noopener noreferrer">UFP Technologies Inc.</a></td><td>California AG</td><td>2026-11-05</td><td class="num">254</td></tr>
+      </tbody></table></div>
+      <p class="muted">Not counted: Boston Scientific (the company describes the May 2026 incident in its state notices as unrelated to the one in its 8-K); AT&amp;T (the April 2024 state notices and July 2024 8-K cover different incidents); Bitcoin Depot (the 2025 state notices cover a 2024 incident; the April 2026 8-K covers a later one); UnitedHealth / Change Healthcare (its original HHS report is not in our snapshot, so the first notice date is unknown).</p>
+    </section>
+    <section class="insights-section">
+      <h2>5. Monthly Filing Volume (Latest 18 Months Across 7 Portals)</h2>
+      <p>Note: Texas AG's active published portal window begins September 2025, which increases monthly totals from 2025-09 onward.</p>
+      <div class="bar-list">
+<div class="bar-row"><span class="mono">2026-12</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="num">276</span></div>
+<div class="bar-row"><span class="mono">2026-11</span><div class="bar-track"><div class="bar-fill" style="width:89%"></div></div><span class="num">245</span></div>
+<div class="bar-row"><span class="mono">2026-10</span><div class="bar-track"><div class="bar-fill" style="width:93%"></div></div><span class="num">257</span></div>
+<div class="bar-row"><span class="mono">2026-09</span><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><span class="num">230</span></div>
+<div class="bar-row"><span class="mono">2026-08</span><div class="bar-track"><div class="bar-fill" style="width:72%"></div></div><span class="num">198</span></div>
+<div class="bar-row"><span class="mono">2026-07</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="num">214</span></div>
+<div class="bar-row"><span class="mono">2026-06</span><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span class="num">179</span></div>
+<div class="bar-row"><span class="mono">2026-05</span><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><span class="num">196</span></div>
+<div class="bar-row"><span class="mono">2026-04</span><div class="bar-track"><div class="bar-fill" style="width:53%"></div></div><span class="num">147</span></div>
+<div class="bar-row"><span class="mono">2026-03</span><div class="bar-track"><div class="bar-fill" style="width:64%"></div></div><span class="num">176</span></div>
+<div class="bar-row"><span class="mono">2026-02</span><div class="bar-track"><div class="bar-fill" style="width:51%"></div></div><span class="num">142</span></div>
+<div class="bar-row"><span class="mono">2026-01</span><div class="bar-track"><div class="bar-fill" style="width:47%"></div></div><span class="num">129</span></div>
+<div class="bar-row"><span class="mono">2025-12</span><div class="bar-track"><div class="bar-fill" style="width:49%"></div></div><span class="num">135</span></div>
+<div class="bar-row"><span class="mono">2025-11</span><div class="bar-track"><div class="bar-fill" style="width:32%"></div></div><span class="num">88</span></div>
+<div class="bar-row"><span class="mono">2025-10</span><div class="bar-track"><div class="bar-fill" style="width:36%"></div></div><span class="num">99</span></div>
+<div class="bar-row"><span class="mono">2025-09</span><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><span class="num">96</span></div>
+<div class="bar-row"><span class="mono">2025-08</span><div class="bar-track"><div class="bar-fill" style="width:41%"></div></div><span class="num">114</span></div>
+<div class="bar-row"><span class="mono">2025-07</span><div class="bar-track"><div class="bar-fill" style="width:48%"></div></div><span class="num">133</span></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner">
+    <span>Built by <a href="https://github.com/harbour-tools" target="_blank" rel="noopener noreferrer">Harbour Tools</a> · <a href="./index.html">Search &amp; Vendor Screener</a> · <a href="https://github.com/harbour-tools/breach-ledger" target="_blank" rel="noopener noreferrer">GitHub (MIT)</a></span>
+    <span class="muted">Generated 2027-01-02T00:13:08Z</span>
+  </div></footer>
+</body>
+</html>

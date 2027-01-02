@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://harbour-tools.github.io/breach-ledger/sitemap.xml
